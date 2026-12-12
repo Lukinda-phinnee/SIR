@@ -29,9 +29,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // Some browser extensions (for example CRX Launcher) inject attributes
+    // such as crxlauncher=""/crxemulator="" into <html> before hydration.
+    // Suppression is limited to this node; the application tree stays checked.
     <html
       lang="fr"
       className={`${inter.variable} ${sourceCodePro.variable} h-full`}
+      suppressHydrationWarning
     >
       <body className="min-h-full bg-background text-foreground">
         <TooltipProvider delayDuration={200}>

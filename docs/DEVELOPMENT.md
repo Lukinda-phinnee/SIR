@@ -288,6 +288,15 @@ infraction. Ils ne touchent jamais la base de développement.
 - Lancer `npx prisma generate` manuellement.
 - Vérifier que `prisma.config.ts` n'a pas été renommé.
 
+### Erreur d'hydratation liée à une extension Chrome
+
+Si la console affiche des attributs `crxlauncher`, `crxlauncher-bridged`,
+`crxemulator` ou `crxemulator-bridged` sur `<html>`, l'injection provient d'une
+extension de navigateur (CRX Launcher), pas du rendu SIGSIR. Le layout racine
+utilise `suppressHydrationWarning` uniquement sur la balise `<html>` pour ignorer
+ces attributs externes. Vérifier dans un profil sans extension ; si l'erreur
+persiste sans extension, il s'agit alors d'une vraie divergence à corriger.
+
 ### Le cookie de session n'est pas reconnu
 
 - `BETTER_AUTH_URL` doit correspondre exactement à l'origine utilisée.
