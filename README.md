@@ -54,12 +54,17 @@ Prérequis : Node.js ≥ 20.19 (22 ou 26 recommandé), npm, PostgreSQL local ou 
 npm install
 cp .env.example .env
 # Renseigner DATABASE_URL, DIRECT_URL et BETTER_AUTH_SECRET dans .env
+npm run db:generate
 npm run db:migrate:deploy
 npm run db:seed
 npm run dev
 ```
 
-Ouvrir <http://localhost:3000>.
+Sous PowerShell, remplacer `cp` par `Copy-Item`.
+
+`npm install` n'exige pas de configuration : la génération du client Prisma est
+lancée par `npm run db:generate`, et automatiquement avant `npm run dev` et
+`npm run build`.
 
 Comptes de démonstration locaux (fictifs) :
 

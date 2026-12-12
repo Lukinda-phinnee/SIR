@@ -19,10 +19,16 @@ git --version
 
 ```bash
 npm install
+cp .env.example .env
+# Renseigner les variables, puis :
+npm run db:generate
 ```
 
-`postinstall` exécute `prisma generate`. Le client Prisma n'est pas versionné ;
-il est régénéré à chaque installation ou via `npm run db:generate`.
+Sous PowerShell, utiliser `Copy-Item .env.example .env`.
+
+`npm install` ne nécessite aucune variable d'environnement. Le client Prisma
+n'est pas versionné ; il est généré par `npm run db:generate`, et automatiquement
+avant `npm run dev` et `npm run build` (`predev` / `prebuild`).
 
 ## Variables d'environnement
 
@@ -165,6 +171,7 @@ Pages utiles :
 ```bash
 npm run typecheck
 npm run lint
+npm run db:generate   # si le client n'a pas encore été généré
 npm test
 npm run build
 ```
