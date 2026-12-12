@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vérification véhicule et infractions — SIGSIR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0053DB',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#003EA8',
+        'success': '#16A36A',
+        'success-container': '#F5FFF5',
+        'on-success-container': '#005232',
+        'warning': '#D97706',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'critical': '#DC4444',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#910617',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#17191E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191E',
+        'light-surface-subtle': '#EEF2F9',
+        'light-on-surface-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'dark-background': '#111318',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1A1C21',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-subtle': '#2E3036',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-border': '#2E3036',
+        'dark-border-strong': '#45474C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Public Citizen Portal Header (No Login Required) -->
+    <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-border px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+          <rect width="32" height="32" rx="8" fill="#2563EB"></rect>
+          <path d="M10 22V10M16 22V14M22 22V10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="16" cy="10" r="2" fill="#FFFFFF"></circle>
+        </svg>
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tracking-tight">SIGSIR</span>
+          <span data-design-text-token="label-sm" class="hidden sm:inline-block font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container">Portail Citoyen</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Accès libre sans connexion</span>
+        </span>
+        <a href="#connexion-agent" class="px-gutter-sm py-gutter-xs rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Espace Agents</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Centered Content -->
+    <main class="flex-1 w-full max-w-4xl mx-auto p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Search / Plate Verification Hero Card -->
+      <section aria-labelledby="check-heading" class="bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="check-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+            Vérifier un véhicule et ses infractions
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted text-pretty">
+            Entrez un numéro d&#39;immatriculation pour consulter instantanément la situation administrative du véhicule et les contraventions associées, sans création de compte.
+          </p>
+        </div>
+
+        <form id="plate-form" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-sm">
+          <label class="flex-1 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Numéro d&#39;immatriculation</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-title-md text-light-on-surface-muted pointer-events-none" aria-hidden="true">directions_car</span>
+              <input id="plate-input" type="text" value="AB-482-CD" placeholder="Ex. AB-482-CD" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-light-surface border border-light-border font-mono text-mono-md uppercase text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </div>
+          </label>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Vérifier le véhicule</span>
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Exemples rapides :</span>
+          <button type="button" data-plate-preset="AB-482-CD" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-subtle text-light-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">AB-482-CD</span>
+          </button>
+          <button type="button" data-plate-preset="EF-914-GH" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-subtle text-light-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">EF-914-GH</span>
+          </button>
+          <button type="button" data-plate-preset="JK-203-LM" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-subtle text-light-on-surface hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">JK-203-LM</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Vehicle Administrative Status Summary -->
+      <section aria-label="Situation du véhicule" class="bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm border-b border-light-border pb-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span id="res-plate" data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-md py-gutter-xs rounded bg-light-surface-subtle border border-light-border text-light-on-surface inline-block w-max">AB-482-CD</span>
+            <div class="flex flex-col">
+              <span id="res-model" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Renault Clio V</span>
+              <span id="res-type" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Berline • Mise en circulation : 14/03/2023</span>
+            </div>
+          </div>
+
+          <span id="res-status-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container w-max shrink-0">
+            <span id="res-status-dot" class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span id="res-status-text" data-design-text-token="label-sm" class="font-label text-label-sm">Véhicule conforme</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Infractions enregistrées</span>
+            <span id="res-total-count" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">2 dossiers</span>
+          </div>
+
+          <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Reste à régler</span>
+            <span id="res-unpaid-amount" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">135,00 €</span>
+          </div>
+
+          <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Contrôle technique</span>
+            <span id="res-ct-status" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">Valide (03/2027)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Associated Violations Table -->
+      <section aria-label="Infractions liées au véhicule" data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface border border-light-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-gutter-lg py-gutter-md border-b border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Historique des infractions du véhicule</h2>
+          <span id="res-table-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted shrink-0">Données publiques anonymisées</span>
+        </div>
+
+        <div id="violations-table-wrap" class="overflow-x-auto bg-light-surface">
+          <table class="w-full text-left border-collapse bg-light-surface">
+            <thead>
+              <tr class="border-b border-light-border bg-light-surface">
+                <th scope="col" class="px-gutter-lg py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Référence</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Date</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Nature de l&#39;infraction</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Montant</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Statut</span></th>
+                <th scope="col" class="px-gutter-lg py-gutter-sm text-right bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="violations-tbody" class="divide-y divide-light-border bg-light-surface">
+              <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">INF-2026-0842</span></td>
+                <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">11/12/2026</span></td>
+                <td class="px-gutter-sm py-gutter-md">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Excès de vitesse (20 à 39 km/h)</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Rocade Nord — Secteur A3</span>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums inline-block w-max">135,00 €</span></td>
+                <td class="px-gutter-sm py-gutter-md">
+                  <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container w-max">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">En attente</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Régler</span>
+                  </button>
+                </td>
+              </tr>
+
+              <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">INF-2026-0519</span></td>
+                <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">04/09/2026</span></td>
+                <td class="px-gutter-sm py-gutter-md">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Stationnement gênant</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Avenue Jean-Jaurès</span>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums inline-block w-max">35,00 €</span></td>
+                <td class="px-gutter-sm py-gutter-md">
+                  <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container w-max">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Payé</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Reçu</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State (shown for clean vehicles like EF-914-GH) -->
+        <div id="empty-violations" class="hidden p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm">
+          <span class="w-11 h-11 rounded-full bg-success-container text-on-success-container inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Aucune infraction enregistrée</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted max-w-md">
+            Ce véhicule est en règle et ne présente aucune contravention en attente ou historique d&#39;infraction dans le système.
+          </p>
+        </div>
+      </section>
+
+      <!-- Privacy Notice Footer -->
+      <footer class="px-gutter-sm py-gutter-xs flex items-center justify-center text-center">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">
+          Service public de vérification SIGSIR — Aucune donnée personnelle nominative n&#39;est affichée sur cet écran.
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var DB = {
+        'AB-482-CD': {
+          model: 'Renault Clio V',
+          type: 'Berline • Mise en circulation : 14/03/2023',
+          statusText: 'Véhicule conforme',
+          statusVariant: 'success',
+          totalCount: '2 dossiers',
+          unpaid: '135,00 €',
+          ct: 'Valide (03/2027)',
+          rows: [
+            { ref: 'INF-2026-0842', date: '11/12/2026', label: 'Excès de vitesse (20 à 39 km/h)', place: 'Rocade Nord — Secteur A3', amount: '135,00 €', status: 'En attente', variant: 'warning', action: 'Régler' },
+            { ref: 'INF-2026-0519', date: '04/09/2026', label: 'Stationnement gênant', place: 'Avenue Jean-Jaurès', amount: '35,00 €', status: 'Payé', variant: 'success', action: 'Reçu' }
+          ]
+        },
+        'EF-914-GH': {
+          model: 'Peugeot 3008',
+          type: 'SUV • Mise en circulation : 02/09/2022',
+          statusText: 'Véhicule conforme',
+          statusVariant: 'success',
+          totalCount: '0 dossier',
+          unpaid: '0,00 €',
+          ct: 'Valide (09/2026)',
+          rows: []
+        },
+        'JK-203-LM': {
+          model: 'Citroën C3',
+          type: 'Citadine • Mise en circulation : 19/06/2020',
+          statusText: 'Contrôle expiré',
+          statusVariant: 'warning',
+          totalCount: '1 dossier',
+          unpaid: '375,00 €',
+          ct: 'Expiré (06/2026)',
+          rows: [
+            { ref: 'INF-2026-0719', date: '18/10/2026', label: 'Défaut de contrôle technique', place: 'Boulevard Voltaire', amount: '375,00 €', status: 'Majoré', variant: 'error', action: 'Régler' }
+          ]
+        }
+      };
+
+      var form = document.getElementById('plate-form');
+      var input = document.getElementById('plate-input');
+      var presets = document.querySelectorAll('[data-plate-preset]');
+      var tableWrap = document.getElementById('violations-table-wrap');
+      var emptyWrap = document.getElementById('empty-violations');
+      var tbody = document.getElementById('violations-tbody');
+
+      function renderPlate(plate) {
+        var key = (plate || '').trim().toUpperCase();
+        var record = DB[key] || {
+          model: 'Véhicule immatriculé',
+          type: 'Vérification enregistrée • Base nationale',
+          statusText: 'Véhicule conforme',
+          statusVariant: 'success',
+          totalCount: '0 dossier',
+          unpaid: '0,00 €',
+          ct: 'Valide',
+          rows: []
+        };
+
+        document.getElementById('res-plate').textContent = key || 'AB-482-CD';
+        document.getElementById('res-model').textContent = record.model;
+        document.getElementById('res-type').textContent = record.type;
+        document.getElementById('res-total-count').textContent = record.totalCount;
+        document.getElementById('res-unpaid-amount').textContent = record.unpaid;
+        document.getElementById('res-ct-status').textContent = record.ct;
+        document.getElementById('res-status-text').textContent = record.statusText;
+
+        var badge = document.getElementById('res-status-badge');
+        var dot = document.getElementById('res-status-dot');
+        badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full w-max shrink-0 ' +
+          (record.statusVariant === 'warning' ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container');
+        dot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (record.statusVariant === 'warning' ? 'bg-warning' : 'bg-success');
+
+        if (record.rows.length === 0) {
+          tableWrap.classList.add('hidden');
+          emptyWrap.classList.remove('hidden');
+        } else {
+          emptyWrap.classList.add('hidden');
+          tableWrap.classList.remove('hidden');
+          tbody.innerHTML = record.rows.map(function (r) {
+            var bClass = r.variant === 'success' ? 'bg-success-container text-on-success-container' :
+                         r.variant === 'warning' ? 'bg-warning-container text-on-warning-container' :
+                         'bg-critical-container text-on-critical-container';
+            var dClass = r.variant === 'success' ? 'bg-success' :
+                         r.variant === 'warning' ? 'bg-warning' : 'bg-critical';
+            var btnClass = r.action === 'Régler'
+              ? 'px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change'
+              : 'px-gutter-sm py-gutter-xs rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change';
+
+            return '<tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">' +
+              '<td class="px-gutter-lg py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">' + r.ref + '</span></td>' +
+              '<td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">' + r.date + '</span></td>' +
+              '<td class="px-gutter-sm py-gutter-md"><div class="flex flex-col"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">' + r.label + '</span><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">' + r.place + '</span></div></td>' +
+              '<td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums inline-block w-max">' + r.amount + '</span></td>' +
+              '<td class="px-gutter-sm py-gutter-md"><span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ' + bClass + ' w-max"><span class="w-1.5 h-1.5 rounded-full ' + dClass + ' shrink-0" aria-hidden="true"></span><span data-design-text-token="label-sm" class="font-label text-label-sm">' + r.status + '</span></span></td>' +
+              '<td class="px-gutter-lg py-gutter-md text-right"><button type="button" class="' + btnClass + '"><span data-design-text-token="label-sm" class="font-label text-label-sm">' + r.action + '</span></button></td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          renderPlate(input.value);
+        });
+      }
+
+      presets.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-plate-preset');
+          input.value = p;
+          renderPlate(p);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

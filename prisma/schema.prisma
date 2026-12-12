@@ -1,0 +1,236 @@
+// SIGSIR — schéma relationnel initial
+// PostgreSQL / Neon. Les montants sont des Decimal, jamais des flottants.
+// Tous les horodatages sont stockés avec fuseau (UTC côté Prisma).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  OFFICER
+  DRIVER
+}
+
+enum ViolationStatus {
+  PENDING
+  PAID
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  MOBILE_MONEY
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum VehicleType {
+  CAR
+  MOTORCYCLE
+  VAN
+  TRUCK
+  BUS
+  OTHER
+}
+
+// ---------------------------------------------------------------------------
+// Identité et authentification (Better Auth + champs métier SIGSIR)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  firstName     String
+  lastName      String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(DRIVER)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions             Session[]
+  accounts             Account[]
+  driver               Driver?
+  violationsRegistered Violation[]   @relation("OfficerViolations")
+  activityLogs         ActivityLog[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @db.Timestamptz(3)
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+// ---------------------------------------------------------------------------
+// Référentiel métier
+// ---------------------------------------------------------------------------
+
+model Driver {
+  id                  String    @id @default(cuid())
+  userId              String?   @unique
+  driverLicenseNumber String    @unique
+  phone               String
+  address             String?
+  dateOfBirth         DateTime? @db.Date
+  createdAt           DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(3)
+
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  vehicles   Vehicle[]
+  violations Violation[]
+
+  @@index([userId])
+}
+
+model Vehicle {
+  id                 String      @id @default(cuid())
+  registrationNumber String      @unique
+  make               String
+  model              String
+  color              String
+  vehicleType        VehicleType @default(CAR)
+  driverId           String
+  createdAt          DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime    @updatedAt @db.Timestamptz(3)
+
+  driver     Driver      @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  violations Violation[]
+
+  @@index([driverId])
+  @@index([vehicleType])
+}
+
+model ViolationCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  fineAmount  Decimal  @db.Decimal(12, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  violations Violation[]
+
+  @@index([isActive])
+}
+
+model Violation {
+  id                 String          @id @default(cuid())
+  referenceNumber    String          @unique
+  driverId           String
+  vehicleId          String
+  categoryId         String
+  officerId          String
+  violationDate      DateTime        @db.Timestamptz(3)
+  location           String
+  description        String?
+  fineAmountSnapshot Decimal         @db.Decimal(12, 2)
+  status             ViolationStatus @default(PENDING)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime        @updatedAt @db.Timestamptz(3)
+
+  driver   Driver            @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  vehicle  Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  category ViolationCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  officer  User              @relation("OfficerViolations", fields: [officerId], references: [id], onDelete: Restrict)
+  payment  Payment?
+
+  @@index([driverId])
+  @@index([vehicleId])
+  @@index([categoryId])
+  @@index([officerId])
+  @@index([violationDate])
+  @@index([status, violationDate])
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  violationId      String        @unique
+  amount           Decimal       @db.Decimal(12, 2)
+  paymentReference String        @unique
+  paymentMethod    PaymentMethod
+  status           PaymentStatus @default(PENDING)
+  paymentDate      DateTime      @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+
+  violation Violation @relation(fields: [violationId], references: [id], onDelete: Restrict)
+
+  @@index([status, paymentDate])
+  @@index([paymentDate])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String
+  entityType  String
+  entityId    String?
+  description String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}

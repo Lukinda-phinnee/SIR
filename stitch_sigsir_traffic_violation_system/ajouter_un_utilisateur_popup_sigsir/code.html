@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajouter un utilisateur (Popup) — SIGSIR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0053DB',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#003EA8',
+        'success': '#16A36A',
+        'success-container': '#F5FFF5',
+        'on-success-container': '#005232',
+        'warning': '#D97706',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'critical': '#DC4444',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#910617',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#17191E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191E',
+        'light-surface-subtle': '#EEF2F9',
+        'light-on-surface-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'dark-background': '#111318',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1A1C21',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-subtle': '#2E3036',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-border': '#2E3036',
+        'dark-border-strong': '#45474C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <!-- Modal Overlay Backdrop -->
+  <div class="min-h-[1024px] bg-light-on-surface/40 flex items-center justify-center p-gutter-md lg:p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modal Dialog Container -->
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-2xl bg-light-surface border border-light-border rounded-xl shadow-sm flex flex-col">
+      <!-- Modal Header -->
+      <header class="px-gutter-lg py-gutter-md border-b border-light-border flex items-start justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_add</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-title-lg sm:text-headline-md text-light-on-surface">
+              Ajouter un utilisateur
+            </h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">
+              Créez un compte d&#39;accès pour un agent verbalisateur, un opérateur ou un administrateur.
+            </p>
+          </div>
+        </div>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Fermer la fenêtre" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Feedback Banner -->
+      <div id="user-feedback" class="hidden mx-gutter-lg mt-gutter-md p-gutter-md rounded-lg border flex items-center justify-between gap-gutter-sm" role="status">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="feedback-icon" class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+          <span id="feedback-text" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+        </div>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="add-user-form" novalidate class="p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Section A: Identité et coordonnées -->
+        <fieldset class="flex flex-col gap-gutter-md">
+          <legend data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface pb-gutter-xs border-b border-light-border w-full">
+            A. Identité et coordonnées
+          </legend>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Prénom</span>
+              <input id="first-name" type="text" required placeholder="Ex. Sarah" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nom</span>
+              <input id="last-name" type="text" required placeholder="Ex. Martin" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Adresse e-mail professionnelle</span>
+              <input id="user-email" type="email" required placeholder="s.martin@sigsir.gouv.fr" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Téléphone professionnel</span>
+              <input id="user-phone" type="tel" placeholder="01 42 68 55 10" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface placeholder:text-light-on-surface-muted tabular-nums focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Section B: Rôle et affectation -->
+        <fieldset class="flex flex-col gap-gutter-md">
+          <legend data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface pb-gutter-xs border-b border-light-border w-full">
+            B. Rôle et affectation
+          </legend>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Matricule</span>
+              <input id="badge-id" type="text" required value="AGT-0415" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border font-mono text-mono-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Rôle d&#39;accès</span>
+              <select id="user-role" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+                <option value="Agent verbalisateur" selected>Agent verbalisateur</option>
+                <option value="Opérateur">Opérateur (Recouvrement)</option>
+                <option value="Administrateur">Administrateur</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Brigade / Service</span>
+              <select id="user-service" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+                <option value="Brigade Nord" selected>Brigade Nord</option>
+                <option value="Brigade Centre">Brigade Centre</option>
+                <option value="Brigade Est">Brigade Est</option>
+                <option value="Service Recouvrement">Service Recouvrement</option>
+                <option value="Direction Centrale">Direction Centrale</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Statut initial</span>
+              <select id="user-status" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+                <option value="Actif" selected>Actif immédiatement</option>
+                <option value="En attente">En attente d&#39;activation</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Section C: Sécurité et accès -->
+        <fieldset class="flex flex-col gap-gutter-md">
+          <legend data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface pb-gutter-xs border-b border-light-border w-full">
+            C. Sécurité du compte
+          </legend>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-gutter-sm">
+              <label class="flex-1 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mot de passe temporaire</span>
+                <input id="temp-password" type="text" value="Sigsir#2026-94K" class="w-full px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border font-mono text-mono-md text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              </label>
+              <button id="regen-password-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Générer</span>
+              </button>
+            </div>
+
+            <label class="flex items-center gap-gutter-sm pt-gutter-xs cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-border-strong text-primary focus:ring-2 focus:ring-primary-container">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Exiger la double authentification (2FA) dès la première connexion</span>
+            </label>
+
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-border-strong text-primary focus:ring-2 focus:ring-primary-container">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Envoyer les identifiants par e-mail sécurisé</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Modal Footer -->
+        <footer class="pt-gutter-md border-t border-light-border flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-gutter-sm">
+          <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Annuler</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Créer le compte</span>
+          </button>
+        </footer>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('add-user-form');
+      var feedback = document.getElementById('user-feedback');
+      var feedbackIcon = document.getElementById('feedback-icon');
+      var feedbackText = document.getElementById('feedback-text');
+      var regenBtn = document.getElementById('regen-password-btn');
+      var pwdInput = document.getElementById('temp-password');
+
+      if (regenBtn && pwdInput) {
+        regenBtn.addEventListener('click', function () {
+          var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          var suffix = '';
+          for (var i = 0; i < 4; i++) {
+            suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+          pwdInput.value = 'Sigsir#2026-' + suffix;
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var first = (document.getElementById('first-name').value || '').trim();
+          var last = (document.getElementById('last-name').value || '').trim();
+          var email = (document.getElementById('user-email').value || '').trim();
+
+          feedback.classList.remove('hidden', 'bg-success-container', 'text-on-success-container', 'border-success', 'bg-critical-container', 'text-on-critical-container', 'border-critical');
+
+          if (!first || !last || !email) {
+            feedback.classList.add('bg-critical-container', 'text-on-critical-container', 'border-critical');
+            feedbackIcon.textContent = 'error';
+            feedbackText.textContent = 'Veuillez renseigner le prénom, le nom et l’adresse e-mail professionnelle.';
+          } else {
+            feedback.classList.add('bg-success-container', 'text-on-success-container', 'border-success');
+            feedbackIcon.textContent = 'check_circle';
+            feedbackText.textContent = 'Compte créé pour ' + first + ' ' + last + ' (' + email + ').';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

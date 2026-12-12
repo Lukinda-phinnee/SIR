@@ -1,0 +1,497 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des conducteurs — SIGSIR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0053DB',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#003EA8',
+        'success': '#16A36A',
+        'success-container': '#F5FFF5',
+        'on-success-container': '#005232',
+        'warning': '#D97706',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'critical': '#DC4444',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#910617',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#17191E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191E',
+        'light-surface-subtle': '#EEF2F9',
+        'light-on-surface-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'dark-background': '#111318',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1A1C21',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-subtle': '#2E3036',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-border': '#2E3036',
+        'dark-border-strong': '#45474C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div id="app-shell" class="min-h-[1024px] flex bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile drawer backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" aria-label="Navigation principale" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-60 bg-light-surface border-r border-light-border flex flex-col justify-between shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-light-border">
+          <a href="#tableau-de-bord" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+              <rect width="32" height="32" rx="8" fill="#2563EB"></rect>
+              <path d="M10 22V10M16 22V14M22 22V10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="16" cy="10" r="2" fill="#FFFFFF"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tracking-tight">SIGSIR</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Gestion routière</span>
+            </div>
+          </a>
+          <button id="sidebar-close-mobile" type="button" aria-label="Fermer le menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="px-gutter-sm pt-gutter-md pb-gutter-xs">
+          <label class="relative flex items-center w-full">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Filtrer le menu</span>
+            <span class="material-symbols-outlined absolute left-3 text-title-sm text-light-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Rechercher un module..." class="w-full pl-9 pr-gutter-sm py-gutter-xs rounded bg-light-background border border-light-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:bg-light-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+          </label>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-md" aria-label="Modules SIGSIR">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-gutter-xs font-label text-label-sm text-light-on-surface-muted">Opérations</span>
+
+            <a href="#tableau-de-bord" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tableau de bord</span>
+            </a>
+
+            <a href="#infractions" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">gavel</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Infractions</span>
+            </a>
+
+            <a href="#conducteurs" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Conducteurs</span>
+            </a>
+
+            <a href="#vehicules" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Véhicules</span>
+            </a>
+
+            <a href="#amendes-paiements" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Amendes et paiements</span>
+            </a>
+
+            <a href="#types-infractions" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">category</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Types d&#39;infractions</span>
+            </a>
+
+            <a href="#rapports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg truncate">Rapports et statistiques</span>
+            </a>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-light-border flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-gutter-xs font-label text-label-sm text-light-on-surface-muted">Administration</span>
+
+            <a href="#utilisateurs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Utilisateurs</span>
+            </a>
+
+            <a href="#journal" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">history</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Journal d&#39;activités</span>
+            </a>
+
+            <a href="#parametres" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Paramètres</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-border flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Prototype éducatif</span>
+        <span class="inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Actif</span>
+        </span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-border px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="sidebar-open-mobile" type="button" aria-label="Ouvrir le menu de navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="hidden sm:inline font-label text-label-sm text-light-on-surface-muted">Opérations</span>
+            <span class="hidden sm:inline material-symbols-outlined text-body-sm text-light-on-surface-muted" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Conducteurs</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="relative hidden md:flex items-center w-64 lg:w-72">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Recherche globale</span>
+            <span class="material-symbols-outlined absolute left-3 text-title-sm text-light-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Rechercher infraction, plaque..." class="w-full pl-9 pr-gutter-md py-gutter-xs rounded bg-light-background border border-light-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:bg-light-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+          </label>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+
+          <a href="#parametres" aria-label="Paramètres" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          </a>
+
+          <div class="pl-gutter-sm border-l border-light-border flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">MD</span>
+            </span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Marc Delacroix</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Administrateur</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Header -->
+        <section aria-labelledby="drivers-heading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="drivers-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-background text-balance">
+              Gestion des conducteurs
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-background text-pretty">
+              Registre des conducteurs, coordonnées, véhicules associés et historique des infractions.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Nouveau conducteur</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Master-Detail Database Layout -->
+        <section aria-label="Liste et fiche conducteur" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+          <!-- Left: Driver Listing Table (8 cols) -->
+          <div class="lg:col-span-8 bg-light-surface border border-light-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="p-gutter-md border-b border-light-border flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <label class="relative flex items-center flex-1 max-w-md">
+                <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Rechercher un conducteur</span>
+                <span class="material-symbols-outlined absolute left-3 text-title-sm text-light-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
+                <input id="search-drivers" type="search" placeholder="Nom, numéro de permis, téléphone..." class="w-full pl-9 pr-gutter-md py-gutter-xs rounded bg-light-background border border-light-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:bg-light-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+              </label>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted tabular-nums">2 840 dossiers</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-border bg-light-surface">
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Conducteur</span></th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">N° de permis</span></th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Contact</span></th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Véhicules</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Infractions</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-border">
+                  <tr class="driver-row bg-primary-container/40 hover:bg-light-background cursor-pointer transition-colors duration-state-change" data-name="Camille Laurent" data-license="PER-75014-8842" data-phone="06 42 18 90 12" data-email="camille.laurent@exemple.fr" data-vehicle="AB-482-CD · Renault Clio V" data-history="INF-2026-0842 · Excès de vitesse · 135,00 €">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Camille Laurent</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">PER-75014-8842</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">06 42 18 90 12</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">AB-482-CD</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">1</span>
+                    </td>
+                  </tr>
+
+                  <tr class="driver-row hover:bg-light-background cursor-pointer transition-colors duration-state-change" data-name="Lucas Moreau" data-license="PER-69003-4120" data-phone="06 19 74 33 50" data-email="lucas.moreau@exemple.fr" data-vehicle="EF-914-GH · Peugeot 3008" data-history="INF-2026-0841 · Stationnement interdit · 35,00 €">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Lucas Moreau</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">PER-69003-4120</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">06 19 74 33 50</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">EF-914-GH</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">2</span>
+                    </td>
+                  </tr>
+
+                  <tr class="driver-row hover:bg-light-background cursor-pointer transition-colors duration-state-change" data-name="Sophie Garnier" data-license="PER-33000-9514" data-phone="07 81 05 22 49" data-email="sophie.garnier@exemple.fr" data-vehicle="JK-203-LM · Citroën C3" data-history="INF-2026-0840 · Feu rouge franchi · 135,00 €">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Sophie Garnier</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">PER-33000-9514</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">07 81 05 22 49</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">JK-203-LM</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-on-critical-container bg-critical-container px-gutter-sm py-gutter-xs rounded-full tabular-nums">3</span>
+                    </td>
+                  </tr>
+
+                  <tr class="driver-row hover:bg-light-background cursor-pointer transition-colors duration-state-change" data-name="Antoine Lefèvre" data-license="PER-31000-6307" data-phone="06 55 91 04 78" data-email="antoine.lefevre@exemple.fr" data-vehicle="NP-771-QR · Peugeot Partner" data-history="INF-2026-0839 · Téléphone au volant · 135,00 €">
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Antoine Lefèvre</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">PER-31000-6307</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums inline-block w-max">06 55 91 04 78</span>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-md">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface inline-block w-max">NP-771-QR</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md text-right">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">1</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Detailed Driver Profile (4 cols) -->
+          <aside aria-label="Fiche détaillée du conducteur" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center gap-gutter-sm pb-gutter-md border-b border-light-border">
+              <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 id="profile-name" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Camille Laurent</h2>
+                <span id="profile-license" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-muted">PER-75014-8842</span>
+              </div>
+            </header>
+
+            <!-- Identification & Contact -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Coordonnées</h3>
+              <div class="flex flex-col gap-gutter-xs bg-light-background p-gutter-sm rounded-lg border border-light-border">
+                <span id="profile-phone" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">06 42 18 90 12</span>
+                <span id="profile-email" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">camille.laurent@exemple.fr</span>
+              </div>
+            </div>
+
+            <!-- Associated Vehicles -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Véhicules associés</h3>
+              <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-lg border border-light-border">
+                <span id="profile-vehicle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">AB-482-CD · Renault Clio V</span>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container w-max shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Conforme</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Violation History -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Historique des infractions</h3>
+              <div class="p-gutter-sm rounded-lg border border-light-border flex flex-col gap-gutter-xs">
+                <span id="profile-history" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">INF-2026-0842 · Excès de vitesse · 135,00 €</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container">Dossier réglé le 11/12/2026</span>
+              </div>
+            </div>
+          </aside>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openMobileBtn = document.getElementById('sidebar-open-mobile');
+      var closeMobileBtn = document.getElementById('sidebar-close-mobile');
+      if (openMobileBtn) openMobileBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      if (closeMobileBtn) closeMobileBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      if (backdrop) backdrop.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+
+      var driverRows = document.querySelectorAll('.driver-row');
+      var pName = document.getElementById('profile-name');
+      var pLicense = document.getElementById('profile-license');
+      var pPhone = document.getElementById('profile-phone');
+      var pEmail = document.getElementById('profile-email');
+      var pVehicle = document.getElementById('profile-vehicle');
+      var pHistory = document.getElementById('profile-history');
+
+      driverRows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          driverRows.forEach(function (r) { r.classList.remove('bg-primary-container/40'); });
+          row.classList.add('bg-primary-container/40');
+          pName.textContent = row.getAttribute('data-name');
+          pLicense.textContent = row.getAttribute('data-license');
+          pPhone.textContent = row.getAttribute('data-phone');
+          pEmail.textContent = row.getAttribute('data-email');
+          pVehicle.textContent = row.getAttribute('data-vehicle');
+          pHistory.textContent = row.getAttribute('data-history');
+        });
+      });
+
+      var searchDrivers = document.getElementById('search-drivers');
+      if (searchDrivers) {
+        searchDrivers.addEventListener('input', function () {
+          var q = searchDrivers.value.trim().toLowerCase();
+          driverRows.forEach(function (row) {
+            if (!q || row.textContent.toLowerCase().indexOf(q) !== -1) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

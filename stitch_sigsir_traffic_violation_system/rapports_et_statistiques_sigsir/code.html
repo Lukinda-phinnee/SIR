@@ -1,0 +1,600 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapports et statistiques — SIGSIR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0053DB',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#003EA8',
+        'success': '#16A36A',
+        'success-container': '#F5FFF5',
+        'on-success-container': '#005232',
+        'warning': '#D97706',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'critical': '#DC4444',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#910617',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#17191E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191E',
+        'light-surface-subtle': '#EEF2F9',
+        'light-on-surface-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'dark-background': '#111318',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1A1C21',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-subtle': '#2E3036',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-border': '#2E3036',
+        'dark-border-strong': '#45474C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div id="app-shell" class="min-h-[1024px] flex bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile drawer backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" aria-label="Navigation principale" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-60 bg-light-surface border-r border-light-border flex flex-col justify-between shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-light-border">
+          <a href="#tableau-de-bord" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+              <rect width="32" height="32" rx="8" fill="#2563EB"></rect>
+              <path d="M10 22V10M16 22V14M22 22V10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="16" cy="10" r="2" fill="#FFFFFF"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tracking-tight">SIGSIR</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Gestion routière</span>
+            </div>
+          </a>
+          <button id="sidebar-close-mobile" type="button" aria-label="Fermer le menu" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="px-gutter-sm pt-gutter-md pb-gutter-xs">
+          <label class="relative flex items-center w-full">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Filtrer le menu</span>
+            <span class="material-symbols-outlined absolute left-3 text-title-sm text-light-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Rechercher un module..." class="w-full pl-9 pr-gutter-sm py-gutter-xs rounded bg-light-background border border-light-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:bg-light-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+          </label>
+        </div>
+
+        <nav class="p-gutter-sm flex flex-col gap-gutter-md" aria-label="Modules SIGSIR">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-gutter-xs font-label text-label-sm text-light-on-surface-muted">Opérations</span>
+
+            <a href="#tableau-de-bord" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Tableau de bord</span>
+            </a>
+
+            <a href="#infractions" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">gavel</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Infractions</span>
+            </a>
+
+            <a href="#conducteurs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">badge</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Conducteurs</span>
+            </a>
+
+            <a href="#vehicules" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Véhicules</span>
+            </a>
+
+            <a href="#amendes-paiements" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Amendes et paiements</span>
+            </a>
+
+            <a href="#types-infractions" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">category</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Types d&#39;infractions</span>
+            </a>
+
+            <a href="#rapports" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg truncate">Rapports et statistiques</span>
+            </a>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-light-border flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm pb-gutter-xs font-label text-label-sm text-light-on-surface-muted">Administration</span>
+
+            <a href="#utilisateurs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Utilisateurs</span>
+            </a>
+
+            <a href="#journal" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">history</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Journal d&#39;activités</span>
+            </a>
+
+            <a href="#parametres" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Paramètres</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-border flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Prototype éducatif</span>
+        <span class="inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Actif</span>
+        </span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-border px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="sidebar-open-mobile" type="button" aria-label="Ouvrir le menu de navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-gutter-xs min-w-0">
+            <span data-design-text-token="label-sm" class="hidden sm:inline font-label text-label-sm text-light-on-surface-muted shrink-0">Opérations</span>
+            <span class="hidden sm:inline material-symbols-outlined text-body-sm text-light-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate">Rapports et statistiques</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="relative hidden md:flex items-center w-64 lg:w-72">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Recherche globale</span>
+            <span class="material-symbols-outlined absolute left-3 text-title-sm text-light-on-surface-muted pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Rechercher infraction, plaque..." class="w-full pl-9 pr-gutter-md py-gutter-xs rounded bg-light-background border border-light-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-muted focus:bg-light-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+          </label>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+
+          <a href="#parametres" aria-label="Paramètres" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-muted hover:text-light-on-surface hover:bg-light-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          </a>
+
+          <div class="pl-gutter-sm border-l border-light-border flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">MD</span>
+            </span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Marc Delacroix</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Administrateur</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Header -->
+        <section aria-labelledby="reports-heading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="reports-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-background text-balance">
+              Rapports et statistiques
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-background text-pretty">
+              Analyse consolidée des infractions, taux de recouvrement et répartition par secteur et catégorie.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            <label class="flex flex-col">
+              <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Période d&#39;analyse</span>
+              <select class="px-gutter-sm py-gutter-sm rounded bg-light-surface border border-light-border text-body-sm text-light-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none">
+                <option value="30d">30 derniers jours</option>
+                <option value="q4">Trimestre en cours (T4)</option>
+                <option value="2026" selected>Année 2026 (S2)</option>
+              </select>
+            </label>
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Exporter le rapport</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4 KPI Cards -->
+        <section aria-label="Indicateurs clés" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Total des infractions</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">1 482</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container tabular-nums shrink-0">+6,2 %</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Taux de recouvrement</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">78,4 %</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container tabular-nums shrink-0">+2,1 pts</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Délai moyen de paiement</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">11,4 j</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container tabular-nums shrink-0">-1,8 j</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-border rounded-xl p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Taux de contestation</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">4,3 %</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container tabular-nums shrink-0">64 dossiers</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Primary Analytics Row -->
+        <section aria-label="Graphiques analytiques" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
+
+          <!-- Monthly Trend Bar Chart -->
+          <article class="lg:col-span-2 bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Évolution mensuelle (2e semestre 2026)</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Infractions constatées vs dossiers réglés</span>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Constatées</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Réglées</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 600 220" class="w-full h-56" role="img" aria-label="Graphique comparatif mensuel des infractions constatées et réglées de juillet à décembre 2026">
+                <!-- Horizontal Gridlines -->
+                <line x1="40" y1="24" x2="584" y2="24" stroke="#E2E8F0" stroke-width="1"></line>
+                <line x1="40" y1="74" x2="584" y2="74" stroke="#E2E8F0" stroke-width="1"></line>
+                <line x1="40" y1="124" x2="584" y2="124" stroke="#E2E8F0" stroke-width="1"></line>
+                <line x1="40" y1="174" x2="584" y2="174" stroke="#CBD5E1" stroke-width="1"></line>
+
+                <!-- Y Axis Labels -->
+                <text x="32" y="28" text-anchor="end" fill="#64748B" font-family="Inter, sans-serif" font-size="11">300</text>
+                <text x="32" y="78" text-anchor="end" fill="#64748B" font-family="Inter, sans-serif" font-size="11">200</text>
+                <text x="32" y="128" text-anchor="end" fill="#64748B" font-family="Inter, sans-serif" font-size="11">100</text>
+                <text x="32" y="178" text-anchor="end" fill="#64748B" font-family="Inter, sans-serif" font-size="11">0</text>
+
+                <!-- Juil -->
+                <rect x="72" y="68" width="22" height="106" rx="4" fill="#2563EB"></rect>
+                <rect x="98" y="92" width="22" height="82" rx="4" fill="#16A36A"></rect>
+                <text x="96" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Juil</text>
+
+                <!-- Août -->
+                <rect x="160" y="78" width="22" height="96" rx="4" fill="#2563EB"></rect>
+                <rect x="186" y="98" width="22" height="76" rx="4" fill="#16A36A"></rect>
+                <text x="184" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Août</text>
+
+                <!-- Sept -->
+                <rect x="248" y="54" width="22" height="120" rx="4" fill="#2563EB"></rect>
+                <rect x="274" y="78" width="22" height="96" rx="4" fill="#16A36A"></rect>
+                <text x="272" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Sept</text>
+
+                <!-- Oct -->
+                <rect x="336" y="42" width="22" height="132" rx="4" fill="#2563EB"></rect>
+                <rect x="362" y="68" width="22" height="106" rx="4" fill="#16A36A"></rect>
+                <text x="360" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Oct</text>
+
+                <!-- Nov -->
+                <rect x="424" y="50" width="22" height="124" rx="4" fill="#2563EB"></rect>
+                <rect x="450" y="72" width="22" height="102" rx="4" fill="#16A36A"></rect>
+                <text x="448" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Nov</text>
+
+                <!-- Déc -->
+                <rect x="512" y="34" width="22" height="140" rx="4" fill="#2563EB"></rect>
+                <rect x="538" y="58" width="22" height="116" rx="4" fill="#16A36A"></rect>
+                <text x="536" y="198" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="12">Déc</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Category Distribution -->
+          <article class="bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Répartition par catégorie</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Volume sur les 1 482 dossiers</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Excès de vitesse</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted tabular-nums">622 (42 %)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 42%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Stationnement gênant</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted tabular-nums">356 (24 %)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 24%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Feu rouge / Priorité</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted tabular-nums">207 (14 %)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 14%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Téléphone au volant</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted tabular-nums">178 (12 %)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+                  <div class="h-full rounded-full bg-critical" style="width: 12%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Autres contraventions</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted tabular-nums">119 (8 %)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+                  <div class="h-full rounded-full bg-light-on-surface-muted" style="width: 8%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Secondary Row: Hotspots & Recent Reports -->
+        <section aria-label="Secteurs et exports récents" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+
+          <!-- Top Zones Table -->
+          <article class="bg-light-surface border border-light-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-border flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Secteurs les plus verbalisés</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted shrink-0">Top 4 axes</span>
+            </div>
+            <div class="overflow-x-auto bg-light-surface">
+              <table class="w-full text-left border-collapse bg-light-surface">
+                <thead>
+                  <tr class="border-b border-light-border bg-light-surface">
+                    <th scope="col" class="px-gutter-lg py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Axe / Secteur</span></th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Infractions</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-sm text-right bg-light-surface"><span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-muted">Montant total</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-border bg-light-surface">
+                  <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Rocade Nord — Secteur A3</span></td>
+                    <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">318</span></td>
+                    <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">39 420,00 €</span></td>
+                  </tr>
+                  <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Avenue Jean-Jaurès (Centre)</span></td>
+                    <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">245</span></td>
+                    <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">18 190,00 €</span></td>
+                  </tr>
+                  <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Boulevard Voltaire</span></td>
+                    <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">194</span></td>
+                    <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">22 650,00 €</span></td>
+                  </tr>
+                  <tr class="bg-light-surface hover:bg-light-background transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Zone Portuaire — Quai Est</span></td>
+                    <td class="px-gutter-sm py-gutter-md"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">142</span></td>
+                    <td class="px-gutter-lg py-gutter-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">15 840,00 €</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Recent Generated Reports -->
+          <article class="bg-light-surface border border-light-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-border flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Rapports générés récemment</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">Exports archivés</span>
+            </div>
+            <div class="divide-y divide-light-border">
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-background transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                  </span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">Bilan mensuel — Novembre 2026</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Généré le 01/12/2026 • PDF</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Télécharger Bilan mensuel Novembre 2026" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-muted hover:text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                </button>
+              </div>
+
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-background transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">table_chart</span>
+                  </span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">État du recouvrement T4 2026</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Généré le 08/12/2026 • CSV</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Télécharger État du recouvrement T4 2026" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-muted hover:text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                </button>
+              </div>
+
+              <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-background transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                  </span>
+                  <div class="flex flex-col min-w-0">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">Synthèse par brigade — Décembre</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Généré le 10/12/2026 • PDF</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Télécharger Synthèse par brigade Décembre" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-muted hover:text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openBtn = document.getElementById('sidebar-open-mobile');
+      var closeBtn = document.getElementById('sidebar-close-mobile');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+    })();
+  </script>
+
+
+</body></html>

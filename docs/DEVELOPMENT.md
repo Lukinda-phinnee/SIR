@@ -1,0 +1,289 @@
+# Développement SIGSIR
+
+## Prérequis
+
+- Node.js ≥ 20.19 (22.x, 24.x ou 26.x recommandé).
+- npm (le dépôt utilise `package-lock.json`).
+- PostgreSQL local **ou** un projet Neon.
+- Git.
+
+Vérifier :
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+## Installation
+
+```bash
+npm install
+```
+
+`postinstall` exécute `prisma generate`. Le client Prisma n'est pas versionné ;
+il est régénéré à chaque installation ou via `npm run db:generate`.
+
+## Variables d'environnement
+
+Copier le modèle :
+
+```bash
+cp .env.example .env
+```
+
+Puis renseigner :
+
+| Variable | Rôle | Obligatoire |
+| --- | --- | --- |
+| `DATABASE_URL` | connexion PostgreSQL **pooled** (runtime) | oui |
+| `DIRECT_URL` | connexion directe (migrations/CLI) | oui |
+| `BETTER_AUTH_SECRET` | signature des sessions, ≥ 32 caractères | oui |
+| `BETTER_AUTH_URL` | URL publique exacte de l'app | oui |
+| `TEST_DATABASE_URL` | base isolée pour les tests d'intégration | non |
+
+Générer un secret :
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+`.env` est ignoré par Git. Ne jamais exposer ces variables avec un préfixe
+`NEXT_PUBLIC_`.
+
+## Configurer Neon
+
+1. Créer un projet sur <https://console.neon.tech>.
+2. Ouvrir **Connect**.
+3. Copier la chaîne **Pooled connection** dans `DATABASE_URL`.
+4. Décocher le pooling et copier la chaîne directe dans `DIRECT_URL`.
+5. Conserver `sslmode=require`.
+6. Définir `BETTER_AUTH_URL` avec l'URL réelle de l'application (par exemple
+   `http://localhost:3000` en local ou `https://sigsir.example.com` en
+   déploiement).
+
+En production (`NODE_ENV=production`), Better Auth émet un cookie
+`__Secure-sigsir.session_token` avec les attributs `HttpOnly`, `Secure` et
+`SameSite=Lax`. L'application doit donc être servie en HTTPS.
+
+Ne jamais coller les chaînes de connexion dans le code, un ticket ou un commit.
+
+## Base locale (optionnelle, pour développement)
+
+```bash
+createdb sigsir_dev
+```
+
+Exemple de `.env` local :
+
+```dotenv
+DATABASE_URL="postgresql://postgres@127.0.0.1:5432/sigsir_dev"
+DIRECT_URL="postgresql://postgres@127.0.0.1:5432/sigsir_dev"
+BETTER_AUTH_SECRET="..."
+BETTER_AUTH_URL="http://localhost:3000"
+```
+
+## Migrations
+
+Créer une migration en développement :
+
+```bash
+npm run db:migrate -- --name ma_modification
+```
+
+Appliquer les migrations existantes (Neon, CI, production) :
+
+```bash
+npm run db:migrate:deploy
+```
+
+Inspecter le SQL généré dans `prisma/migrations/` avant de le committer.
+Le workflow normal est la migration versionnée, pas `prisma db push`.
+
+Vérifier que la CLI charge bien la connexion directe :
+
+```bash
+npx prisma validate
+```
+
+## Seed
+
+```bash
+npm run db:seed
+```
+
+Le seed est idempotent : il peut être relancé sans dupliquer les données.
+
+Comptes créés (données fictives) :
+
+| Rôle | E-mail | Mot de passe |
+| --- | --- | --- |
+| ADMIN | `admin@sigsir.local` | `SigsirDemo!2026` |
+| OFFICER | `agent.bernard@sigsir.local` | `SigsirDemo!2026` |
+| OFFICER | `agent.tazi@sigsir.local` | `SigsirDemo!2026` |
+| DRIVER | `conducteur@sigsir.local` | `SigsirDemo!2026` |
+
+Le seed refuse de s'exécuter lorsque `NODE_ENV=production`, sauf si
+`ALLOW_SEED_IN_PRODUCTION=true`. Ne pas activer ce flag sur un environnement
+réel : aucun administrateur ne doit être créé automatiquement en production.
+
+## Créer le premier administrateur de développement
+
+La voie normale est le seed :
+
+```bash
+npm run db:seed
+```
+
+Puis se connecter avec `admin@sigsir.local` / `SigsirDemo!2026`.
+
+Il n'existe **aucune route publique d'inscription administrateur**. Le rôle
+`ADMIN` ne peut pas être fourni par un formulaire client. Pour un nouvel
+environnement de développement, adapter `prisma/seed.ts` ou écrire un script
+d'administration explicite, exécuté avec les secrets serveur. La création
+d'administrateurs depuis l'interface est prévue en Phase 2 (module Utilisateurs).
+
+## Lancer l'application
+
+```bash
+npm run dev
+```
+
+<http://localhost:3000>
+
+Pages utiles :
+
+- `/login`, `/register`
+- `/dashboard` (ADMIN/OFFICER)
+- `/espace-conducteur` (DRIVER)
+- `/profil`
+- `/api/health`
+- `/acces-refuse`
+
+## Qualité et tests
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+Les tests unitaires couvrent la matrice de permissions, le cloisonnement des
+dossiers, les schémas Zod et le formatage français.
+
+### Tests d'intégration PostgreSQL
+
+Ils sont ignorés si `TEST_DATABASE_URL` n'est pas défini. Pour les activer :
+
+```bash
+createdb sigsir_test
+```
+
+Puis, dans `.env` :
+
+```dotenv
+TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:5432/sigsir_test"
+```
+
+Appliquer la migration à cette base de test (la CLI utilise `DIRECT_URL`) :
+
+```bash
+# Bash/macOS/Linux
+DIRECT_URL="postgresql://postgres@127.0.0.1:5432/sigsir_test" npx prisma migrate deploy
+
+# PowerShell
+$env:DIRECT_URL="postgresql://postgres@127.0.0.1:5432/sigsir_test"
+npx prisma migrate deploy
+```
+
+Relancer :
+
+```bash
+npm test
+```
+
+Les tests vérifient notamment l'immutabilité de `fineAmountSnapshot`, l'unicité
+du permis et la restriction de suppression d'un conducteur lié à une
+infraction. Ils ne touchent jamais la base de développement.
+
+## Vérifier l'authentification à la main
+
+1. Ouvrir `/dashboard` sans session : redirection vers `/login` (proxy).
+2. Se connecter avec l'administrateur.
+3. Vérifier le tableau de bord, les agrégations et le menu profil.
+4. Se déconnecter : retour à `/login`.
+5. Se connecter avec `conducteur@sigsir.local`.
+6. Vérifier que `/dashboard` redirige vers `/acces-refuse`.
+7. Vérifier que `/espace-conducteur` ne montre que le dossier de ce conducteur.
+8. Se connecter avec un agent, vérifier que `/utilisateurs` est refusé.
+9. Désactiver un compte en base (`isActive = false`) : la session existante est
+   invalidée au prochain chargement et la connexion est refusée.
+
+## Ajouter un module métier
+
+1. Définir un schéma Zod dans `src/lib/validations/`.
+2. Ajouter les permissions nécessaires dans `src/lib/permissions/`.
+3. Écrire la lecture/écriture dans un service `server-only` ou un repository.
+4. Créer une Server Action protégée par `requireActionPermission()`.
+5. Vérifier la propriété de l'enregistrement (surtout pour un conducteur).
+6. Revalider uniquement les chemins concernés.
+7. Écrire les tests de validation et d'autorisation.
+8. Remplacer la page d'attente du module.
+
+## Dépannage
+
+### `P1001` / base inaccessible
+
+- Vérifier `DATABASE_URL` (pooled) pour l'application.
+- Vérifier `DIRECT_URL` pour les migrations.
+- Vérifier que le projet Neon n'est pas suspendu et que `sslmode=require` est
+  présent.
+- `npm run db:migrate:deploy` doit utiliser la connexion directe.
+
+### `prisma generate` échoue après installation
+
+- Vérifier que `DIRECT_URL` ou `DATABASE_URL` est présent.
+- Lancer `npx prisma generate` manuellement.
+- Vérifier que `prisma.config.ts` n'a pas été renommé.
+
+### Le cookie de session n'est pas reconnu
+
+- `BETTER_AUTH_URL` doit correspondre exactement à l'origine utilisée.
+- Le préfixe de cookie est `sigsir`, aussi utilisé par `src/proxy.ts`.
+- En production, le cookie `__Secure-sigsir.session_token` exige HTTPS.
+- Vérifier que `BETTER_AUTH_SECRET` n'a pas changé, ce qui invaliderait les
+  sessions.
+
+### Audit npm
+
+`npm audit` remonte une vulnérabilité ReDoS dans `effect`, dépendance transitive
+de la CLI `prisma@7.10.1`. Le correctif automatique proposé rétrograde vers
+Prisma 6, incompatible avec les conventions Prisma 7 du projet. La dépendance
+concerne l'outillage CLI, pas le bundle client. Ne pas exécuter
+`npm audit fix --force` sans revue ; mettre à jour dès qu'une version Prisma 7
+stable corrigée est disponible.
+
+### Erreur de schéma Better Auth
+
+```bash
+npx auth check schema --config src/lib/auth/server.ts
+```
+
+### TypeScript ne trouve pas le client Prisma
+
+```bash
+npm run db:generate
+```
+
+Le répertoire `src/generated/prisma` est ignoré par Git, mais recréé par
+`postinstall`.
+
+## Conventions
+
+- Interface et messages en français ; code et noms techniques en anglais.
+- Aucun accès Prisma dans un composant client.
+- Aucune Server Action sans validation Zod et vérification de permission.
+- Pas de montant ou de statut accepté depuis le client.
+- Migrations versionnées, jamais de SQL destructif non revu.
+- Secrets uniquement dans `.env` ou l'environnement d'hébergement.

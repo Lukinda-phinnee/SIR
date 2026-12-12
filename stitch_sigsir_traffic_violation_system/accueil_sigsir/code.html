@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accueil — SIGSIR</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0053DB',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#003EA8',
+        'success': '#16A36A',
+        'success-container': '#F5FFF5',
+        'on-success-container': '#005232',
+        'warning': '#D97706',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#6E3900',
+        'critical': '#DC4444',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#910617',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#17191E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191E',
+        'light-surface-subtle': '#EEF2F9',
+        'light-on-surface-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'dark-background': '#111318',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1A1C21',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-subtle': '#2E3036',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-border': '#2E3036',
+        'dark-border-strong': '#45474C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-border px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded shrink-0">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+          <rect width="32" height="32" rx="8" fill="#2563EB"></rect>
+          <path d="M10 22V10M16 22V14M22 22V10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="16" cy="10" r="2" fill="#FFFFFF"></circle>
+        </svg>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tracking-tight">SIGSIR</span>
+      </a>
+
+      <nav aria-label="Navigation du site" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="#fonctionnalites" class="text-light-on-surface-muted hover:text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Fonctionnalités</span>
+        </a>
+        <a href="#portail-citoyen" class="text-light-on-surface-muted hover:text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Portail Citoyen</span>
+        </a>
+        <a href="#indicateurs" class="text-light-on-surface-muted hover:text-light-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Indicateurs</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../public-vehicle-check/VerificationVehicule.html" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Vérifier un véhicule</span>
+        </a>
+        <a href="../auth/ConnexionInscription.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Connexion</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="top" class="flex-1 flex flex-col">
+
+      <!-- Hero Section -->
+      <section aria-labelledby="hero-heading" class="w-full max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl pt-gutter-xl pb-gutter-xl flex flex-col items-center text-center gap-gutter-lg">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Plateforme intelligente de gestion routière</span>
+        </div>
+
+        <div class="max-w-3xl flex flex-col gap-gutter-md">
+          <h1 id="hero-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile sm:text-display-lg text-light-on-background text-balance">
+            La gestion des infractions routières, claire et instantanée.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-background text-pretty">
+            SIGSIR réunit la constatation des infractions, le suivi des conducteurs et le recouvrement des amendes dans un environnement unifié pour les administrations et les citoyens.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-gutter-sm w-full sm:w-auto">
+          <a href="../public-vehicle-check/VerificationVehicule.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Vérifier un véhicule</span>
+          </a>
+
+          <a href="../auth/ConnexionInscription.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Accéder à l&#39;espace Agents</span>
+          </a>
+        </div>
+
+        <!-- Product Preview Snapshot Card -->
+        <div class="w-full max-w-4xl mt-gutter-md bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm text-left flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm border-b border-light-border pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Aperçu du registre en temps réel</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Synchronisation directe entre brigades, paiements et portail citoyen</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container w-max shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Système opérationnel</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-background">Véhicule vérifié</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-background">AB-482-CD</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Renault Clio V • Conforme</span>
+            </div>
+
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-background">Dernière constatation</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-background">INF-2026-0842</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Excès de vitesse • 135,00 €</span>
+            </div>
+
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-background">Règlement &amp; Traçabilité</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background tabular-nums">78,4 %</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Taux de recouvrement mensuel</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Social Proof & Trust Indicators -->
+      <section id="indicateurs" aria-label="Indicateurs de confiance" class="w-full max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl pb-gutter-xl">
+        <div class="bg-light-surface border border-light-border rounded-xl p-gutter-lg shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">38</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Agents et opérateurs connectés</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">3 195</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Véhicules suivis dans le registre</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">11,4 j</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Délai moyen de règlement</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">&lt; 2 s</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Consultation publique par plaque</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature Highlights -->
+      <section id="fonctionnalites" aria-label="Fonctionnalités principales" class="w-full max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl pb-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Feature Block 1: Administration & Agents -->
+        <article class="bg-light-surface border border-light-border rounded-xl p-gutter-lg lg:p-gutter-xl shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-center">
+          <div class="flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container w-max">
+              Espace Administration
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              Constatation rapide et barèmes automatisés.
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted text-pretty">
+              Enregistrez chaque procès-verbal en quelques secondes avec calcul automatique du montant forfaitaire, association conducteur-véhicule et journal d&#39;audit complet.
+            </p>
+            <div class="pt-gutter-xs">
+              <a href="../auth/ConnexionInscription.html" class="inline-flex items-center gap-gutter-xs text-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Se connecter à l&#39;espace Agents</span>
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">gavel</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-background">Infractions structurées</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Références uniques, classes légales et pièces justificatives centralisées.</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-background">Suivi des paiements</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Échéances, relances automatiques et encaissements multi-canaux.</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-background">Rapports analytiques</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Tendances mensuelles, secteurs prioritaires et exports PDF/CSV.</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-background border border-light-border flex flex-col gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">history</span>
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-background">Audit et sécurité 2FA</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Traçabilité complète des actions et gestion fine des rôles.</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature Block 2: Public Citizen Verification -->
+        <article id="portail-citoyen" class="bg-light-surface border border-light-border rounded-xl p-gutter-lg lg:p-gutter-xl shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-center">
+          <div class="p-gutter-lg rounded-xl bg-light-background border border-light-border flex flex-col gap-gutter-md order-2 lg:order-1">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded bg-light-surface border border-light-border text-light-on-surface">EF-914-GH</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Aucune infraction</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-background">Peugeot 3008 • SUV</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-background">Contrôle technique valide • Solde à régler : 0,00 €</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md order-1 lg:order-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container w-max">
+              Portail Citoyen
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              Vérification publique par plaque, sans inscription.
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted text-pretty">
+              Les conducteurs peuvent vérifier la conformité de leur véhicule, consulter les contraventions en cours et télécharger leurs reçus à tout moment sans créer de compte.
+            </p>
+            <div class="pt-gutter-xs">
+              <a href="../public-vehicle-check/VerificationVehicule.html" class="inline-flex items-center gap-gutter-xs text-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ouvrir le portail de vérification</span>
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Final Conversion CTA -->
+      <section aria-label="Démarrer avec SIGSIR" class="w-full max-w-6xl mx-auto px-gutter-md lg:px-gutter-xl pb-gutter-xl">
+        <div class="bg-light-surface border border-light-border rounded-xl p-gutter-lg lg:p-gutter-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+              Prêt à consulter un véhicule ou accéder à votre espace ?
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted text-pretty">
+              Accédez directement au portail citoyen ou connectez-vous avec vos identifiants d&#39;agent.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm shrink-0">
+            <a href="../public-vehicle-check/VerificationVehicule.html" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-background transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Vérifier un véhicule</span>
+            </a>
+            <a href="../auth/ConnexionInscription.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Se connecter</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="bg-light-surface border-t border-light-border px-gutter-md lg:px-gutter-xl py-gutter-lg">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">SIGSIR</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Système Intelligent de Gestion et de Suivi des Infractions Routières</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <a href="../public-vehicle-check/VerificationVehicule.html" class="text-light-on-surface-muted hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Portail Citoyen</span>
+          </a>
+          <a href="../auth/ConnexionInscription.html" class="text-light-on-surface-muted hover:text-light-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Connexion</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

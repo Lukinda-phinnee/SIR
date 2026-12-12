@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SIGSIR
 
-## Getting Started
+**Système Intelligent de Gestion et de Suivi des Infractions Routières**
 
-First, run the development server:
+Prototype éducatif full-stack de gestion des infractions routières, des conducteurs,
+des véhicules, des amendes et des paiements simulés.
+
+> **Prototype scolaire.** SIGSIR n'est connecté à aucun service gouvernemental et
+> ne traite aucun paiement réel. Toutes les données de démonstration sont fictives.
+
+![Tableau de bord SIGSIR](docs/screenshots/02-tableau-de-bord.png)
+
+## État de la Phase 1
+
+La fondation technique est implémentée et vérifiée localement :
+
+- Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.
+- Composants shadcn/ui (Radix), icônes Lucide.
+- PostgreSQL / Prisma 7 avec adaptateur `pg`, schéma normalisé et migration initiale.
+- Authentification Better Auth : mots de passe hachés, sessions en base, cookies
+  `HttpOnly`, activation/désactivation de compte.
+- Autorisations centralisées par rôle, contrôlées côté serveur.
+- Coquille applicative responsive inspirée du design Google Stitch fourni :
+  sidebar repliable, fil d'Ariane, recherche, notifications, menu profil.
+- Tableau de bord alimenté exclusivement par des agrégations Prisma.
+- Espace conducteur strictement cloisonné.
+- Seed idempotent et tests unitaires + test d'intégration PostgreSQL.
+
+**Non inclus dans cette phase** : CRUD complets des modules métier, création
+d'utilisateurs depuis l'interface, paiement réel, réinitialisation de mot de passe,
+vérification d'e-mail et déploiement Neon effectif. Voir
+[les points ouverts](#points-ouverts).
+
+## Stack
+
+| Composant       | Version choisie       |
+| --------------- | --------------------- |
+| Next.js         | 16.5.1 (App Router)   |
+| React           | 19.3.1                |
+| TypeScript      | 5.9.3, `strict: true` |
+| PostgreSQL      | Neon en cible, 18 local vérifié |
+| Prisma          | 7.10.1                |
+| Better Auth     | 1.7.30                |
+| Tailwind CSS    | 4.3.3                 |
+| shadcn/ui       | style `radix-nova`    |
+| Zod             | 4.6.7                 |
+| Vitest          | 5.1.2                 |
+
+## Démarrage rapide (local)
+
+Prérequis : Node.js ≥ 20.19 (22 ou 26 recommandé), npm, PostgreSQL local ou Neon.
 
 ```bash
+npm install
+cp .env.example .env
+# Renseigner DATABASE_URL, DIRECT_URL et BETTER_AUTH_SECRET dans .env
+npm run db:migrate:deploy
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Comptes de démonstration locaux (fictifs) :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rôle          | E-mail                        | Mot de passe      |
+| ------------- | ----------------------------- | ----------------- |
+| Administrateur | `admin@sigsir.local`         | `SigsirDemo!2026` |
+| Agent          | `agent.bernard@sigsir.local` | `SigsirDemo!2026` |
+| Agent          | `agent.tazi@sigsir.local`    | `SigsirDemo!2026` |
+| Conducteur     | `conducteur@sigsir.local`    | `SigsirDemo!2026` |
 
-## Learn More
+Ces comptes ne sont créés que par `npm run db:seed`, jamais automatiquement dans
+un environnement déployé. Le seed refuse de s'exécuter en production sans
+autorisation explicite.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run dev               # serveur de développement
+npm run build             # build de production
+npm run start             # serveur de production après build
+npm run lint              # ESLint
+npm run typecheck         # tsc --noEmit
+npm test                  # tests Vitest (unitaire + intégration si configurée)
+npm run db:generate       # génère le client Prisma 7
+npm run db:migrate        # crée/applique une migration de développement
+npm run db:migrate:deploy # applique les migrations (Neon / production)
+npm run db:seed           # données fictives idempotentes
+npm run db:studio         # Prisma Studio
+npm run db:reset          # réinitialise la base de développement
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Documentation
 
-## Deploy on Vercel
+- [Architecture](docs/ARCHITECTURE.md)
+- [Base de données](docs/DATABASE.md)
+- [Développement, Neon et tests](docs/DEVELOPMENT.md)
+- [Variables d'environnement](.env.example)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Rôles
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Rôle            | Accès                                                                 |
+| --------------- | --------------------------------------------------------------------- |
+| `ADMIN`         | Administration complète : utilisateurs, journal, paramètres, données. |
+| `OFFICER`       | Dossiers conducteurs/véhicules, infractions, amendes et rapports.     |
+| `DRIVER`        | Uniquement son profil, ses véhicules, ses infractions et paiements.   |
+
+Chaque requête protégée vérifie la session **et** le rôle en base. Les liens
+masqués ne constituent jamais une protection.
+
+## Captures
+
+| Connexion | Espace conducteur |
+| --- | --- |
+| ![Connexion](docs/screenshots/01-connexion.png) | ![Espace conducteur](docs/screenshots/03-espace-conducteur.png) |
+
+| Mobile | Navigation mobile |
+| --- | --- |
+| ![Mobile](docs/screenshots/04-espace-conducteur-mobile.png) | ![Navigation mobile](docs/screenshots/05-navigation-mobile.png) |
+
+## Vérifications effectuées
+
+- `npx prisma validate`, `npx prisma migrate dev` et `npx prisma db seed` exécutés
+  sur PostgreSQL 18.6 local.
+- `npx auth check schema` : succès.
+- `npm run typecheck` : succès.
+- `npm run lint` : succès.
+- `npm test` : 22 tests réussis, dont 3 tests d'intégration PostgreSQL
+  (instantané de tarif, unicité du permis, restriction de suppression).
+- `npm run build` puis `npm run start` : build de production réussi, `/api/health`
+  et `/login` répondent en HTTP 200.
+- Connexion HTTP réelle, tableau de bord, espace conducteur, déconnexion,
+  inscription conducteur et cloisonnement des rôles vérifiés dans un navigateur.
+- Tentative d'injection du rôle `ADMIN` à l'inscription via l'API Better Auth :
+  rôle persisté `DRIVER`, aucun administrateur créé.
+- **Non testé** : connexion à une base Neon réelle, faute d'identifiants fournis.
+
+## Points ouverts
+
+- Les crédentials Neon doivent être ajoutés dans `.env` (voir ci-dessous).
+- Les modules Infractions, Conducteurs, Véhicules, Amendes, Utilisateurs,
+  Rapports, Activités et Paramètres affichent une page d'attente honnête : aucun
+  faux CRUD ni résultat simulé.
+- Pas de vérification d'e-mail, de réinitialisation de mot de passe ni de MFA.
+- Pas de paiement réel, conformément au cadre du projet.
+- Aucun test automatisé de navigateur n'est versionné (vérifications manuelles
+  effectuées avec Playwright en dehors du dépôt).
+- `npm audit` signale une vulnérabilité ReDoS (`effect`, GHSA-7589-6fvf-x4pw)
+  transitivement via la CLI `prisma@7.10.1`. Le correctif proposé par npm
+  rétrograderait vers Prisma 6, ce qui contredirait le choix Prisma 7. La
+  dépendance est utilisée par l'outillage CLI, pas par le rendu des pages ; à
+  surveiller lors d'une prochaine version stable de Prisma 7.
+
+## Configuration Neon requise
+
+Créer un projet Neon, puis renseigner dans `.env` :
+
+```dotenv
+# Connexion pooled, utilisée par l'application
+DATABASE_URL="postgresql://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
+
+# Connexion directe, utilisée par Prisma Migrate et le seed
+DIRECT_URL="postgresql://user:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require"
+
+BETTER_AUTH_SECRET="<secret de 32 caractères minimum>"
+BETTER_AUTH_URL="http://localhost:3000"
+```
+
+Le guide complet se trouve dans [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

@@ -1,0 +1,227 @@
+# Base de données SIGSIR
+
+## Statut
+
+- SGBD : PostgreSQL (Neon en cible).
+- ORM : Prisma ORM 7.10.1, générateur `prisma-client`, adaptateur `pg`.
+- Migration initiale : `prisma/migrations/20261212154128_init/migration.sql`.
+- Appliquée et testée sur PostgreSQL 18.6 local.
+- **Non appliquée sur Neon** à ce stade, faute de credentials fournis.
+
+Le schéma est validé par `npx prisma validate` et le client est généré dans
+`src/generated/prisma` (répertoire ignoré par Git).
+
+## Fichiers
+
+```text
+prisma.config.ts          URL directe pour la CLI + commande de seed
+prisma/schema.prisma      modèles, enums, relations, index
+prisma/migrations/        historique SQL versionné
+prisma/seed.ts            données fictives idempotentes
+```
+
+## Modèle relationnel
+
+```text
+User 1──0..1 Driver 1──* Vehicle 1──* Violation *──1 ViolationCategory
+  │                │                     │
+  │                └─────────────────────┘
+  │                                      │
+  ├──* Session                           └──0..1 Payment
+  ├──* Account
+  ├──* ActivityLog
+  └──* Violation (officerId)
+
+User 1──0..1 Driver : compte portail facultatif
+Driver 1──* Vehicle : véhicules rattachés
+Driver 1──* Violation : historique
+Vehicle 1──* Violation : véhicule verbalisé
+ViolationCategory 1──* Violation : catégorie
+User (OFFICER) 1──* Violation : agent verbalisateur
+Violation 1──0..1 Payment : paiement simulé
+User 1──* ActivityLog : audit
+```
+
+## Tables métier
+
+### User
+
+Compte applicatif et identité.
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK, cuid |
+| `name` | text | nom complet Better Auth |
+| `firstName`, `lastName` | text | champs SIGSIR |
+| `email` | text | unique, minuscules |
+| `emailVerified` | boolean | Better Auth |
+| `image` | text | optionnel |
+| `role` | enum `Role` | `ADMIN`, `OFFICER`, `DRIVER` ; défaut `DRIVER` |
+| `isActive` | boolean | défaut `true` |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Index : `role`, `isActive`.
+
+**Mot de passe** : Better Auth stocke le hash dans `Account.password` (colonne
+`password` de la table `Account`, unique par fournisseur `credential`). Le champ
+`User.passwordHash` du cahier des charges n'est donc **pas dupliqué** dans
+`User` : un doublon créerait deux sources de vérité pour un secret. Aucun hash
+n'est jamais exposé au client ni journalisé.
+
+### Driver
+
+Dossier conducteur, éventuellement rattaché à un compte portail.
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `userId` | text | unique, FK `User`, `ON DELETE SET NULL` |
+| `driverLicenseNumber` | text | unique |
+| `phone` | text | requis |
+| `address` | text | optionnel |
+| `dateOfBirth` | date | optionnel (prototype) |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Un conducteur peut exister sans compte (créé par un agent). Un compte ne peut
+être relié qu'à un seul dossier conducteur.
+
+### Vehicle
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `registrationNumber` | text | unique |
+| `make`, `model`, `color` | text | requis |
+| `vehicleType` | enum `VehicleType` | défaut `CAR` |
+| `driverId` | text | FK `Driver`, `ON DELETE RESTRICT` |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Index : `driverId`, `vehicleType`.
+
+### ViolationCategory
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `name` | text | unique |
+| `description` | text | optionnel |
+| `fineAmount` | `Decimal(12,2)` | positif, tarif courant |
+| `isActive` | boolean | défaut `true` |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Les catégories ne sont pas supprimées si elles sont utilisées : elles peuvent
+être désactivées (`isActive = false`), ce qui préserve l'historique.
+
+### Violation
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `referenceNumber` | text | unique, ex. `INF-2026-0001` |
+| `driverId`, `vehicleId`, `categoryId`, `officerId` | text | FK `RESTRICT` |
+| `violationDate` | timestamptz(3) | date du constat |
+| `location` | text | requis |
+| `description` | text | optionnel |
+| `fineAmountSnapshot` | `Decimal(12,2)` | tarif figé au moment du constat |
+| `status` | enum `ViolationStatus` | défaut `PENDING` |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Index : chaque FK, `violationDate`, et `(status, violationDate)` pour les
+tableaux de bord.
+
+**Invariant central** : `fineAmountSnapshot` est copié depuis la catégorie lors
+de l'enregistrement. Modifier `ViolationCategory.fineAmount` ne modifie jamais
+les infractions passées. Un test d'intégration le vérifie.
+
+### Payment
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `violationId` | text | unique, FK `RESTRICT` |
+| `amount` | `Decimal(12,2)` | montant payé |
+| `paymentReference` | text | unique |
+| `paymentMethod` | enum `PaymentMethod` | espèces, carte, mobile money, virement |
+| `status` | enum `PaymentStatus` | `PENDING`, `COMPLETED`, `FAILED`, `REFUNDED` |
+| `paymentDate` | timestamptz(3) | date simulée |
+| `createdAt` | timestamptz(3) | UTC |
+
+Relation 1–1 : le prototype éducatif enregistre au plus un paiement par
+infraction. Une évolution vers des paiements partiels nécessitera de retirer
+l'unicité et d'ajouter une somme agrégée. Aucun paiement réel n'est traité.
+
+### ActivityLog
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `userId` | text | FK `User`, `ON DELETE SET NULL` |
+| `action` | text | ex. `AUTH_LOGIN`, `PAYMENT_RECORDED` |
+| `entityType` | text | type d'entité auditée |
+| `entityId` | text | identifiant logique, sans FK |
+| `description` | text | message lisible |
+| `createdAt` | timestamptz(3) | UTC |
+
+Index : `userId`, `createdAt`, `(entityType, entityId)`. L'absence de FK sur
+`entityId` est volontaire : une trace d'audit doit survivre à la suppression de
+l'objet concerné.
+
+## Tables Better Auth
+
+- `Session` : `token` unique, `expiresAt`, adresses IP/user-agent, FK utilisateur
+  en cascade.
+- `Account` : comptes de fournisseur, dont `credential` ; hash de mot de passe,
+  contrainte unique `(providerId, accountId)`, FK utilisateur en cascade.
+- `Verification` : jetons de vérification, index `identifier`.
+- `User` contient les champs additionnels Better Auth (`firstName`, `lastName`,
+  `role`, `isActive`).
+
+## Types monétaires
+
+- Tous les montants utilisent `Decimal(12,2)`, jamais `Float`/`Double`.
+- Les montants sont convertis en chaînes (`toFixed(2)`) avant de traverser la
+  frontière serveur/client, puis formatés en euros avec `Intl.NumberFormat`.
+- Devise du prototype : EUR, conformément au design approuvé.
+
+## Horodatages
+
+- Toutes les colonnes temporelles sont `timestamptz(3)` : PostgreSQL stocke un
+  instant UTC.
+- L'affichage utilise `Africa/Lubumbashi` et le français via `src/lib/format.ts`.
+- Les dates de naissance utilisent `date` (sans heure).
+
+## Politiques de suppression
+
+| Relation | Comportement |
+| --- | --- |
+| `Session`/`Account` → `User` | CASCADE (cycle de vie du compte) |
+| `Driver.userId` → `User` | SET NULL (conserver le dossier) |
+| `Vehicle` → `Driver` | RESTRICT (préserver l'historique) |
+| `Violation` → `Driver`, `Vehicle`, `Category`, `Officer` | RESTRICT |
+| `Payment` → `Violation` | RESTRICT |
+| `ActivityLog.userId` → `User` | SET NULL |
+
+Aucune suppression en cascadée destructive ne peut effacer un historique
+d'infraction ou de paiement.
+
+## Index et performances
+
+Le tableau de bord agrège par statut, catégorie et période. Les index couvrent
+les FK, les statuts, les dates et les recherches uniques. Pour un volume de
+production, prévoir :
+
+- index partiels sur les infractions `PENDING` ;
+- index de recherche trigram sur plaques/références ;
+- agrégations SQL par mois pour éviter de charger les lignes en mémoire.
+
+Le service de Phase 1 charge les six derniers mois en mémoire ; c'est adapté au
+volume d'un prototype éducatif, pas à des millions de lignes.
+
+## Migration et seed
+
+- Workflow normal : `npm run db:migrate` en développement,
+  `npm run db:migrate:deploy` sur Neon/production.
+- `prisma db push` n'est pas le workflow retenu.
+- `prisma.config.ts` utilise `DIRECT_URL` pour les migrations.
+- Le seed est idempotent (upserts) et refuse la production sans flag explicite.
+- Comptes et données fictifs uniquement.
