@@ -116,7 +116,8 @@ Principes :
 - `src/lib/db/prisma.ts` est le seul point d'instanciation du client Prisma.
   Il utilise un singleton global en développement pour survivre au hot reload.
 - L'URL d'exécution est `DATABASE_URL` (pooled Neon).
-- Les commandes Prisma CLI utilisent `DIRECT_URL` via `prisma.config.ts`.
+- Les commandes Prisma CLI utilisent `DIRECT_URL` ou, à défaut,
+  `DATABASE_URL_UNPOOLED` via `prisma.config.ts`.
 - Aucun module Prisma n'est importé par un composant client.
 - Les erreurs Prisma sont traduites en messages sûrs par
   `src/lib/db/errors.ts`.

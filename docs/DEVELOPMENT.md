@@ -43,10 +43,15 @@ Puis renseigner :
 | Variable | Rôle | Obligatoire |
 | --- | --- | --- |
 | `DATABASE_URL` | connexion PostgreSQL **pooled** (runtime) | oui |
-| `DIRECT_URL` | connexion directe (migrations/CLI) | oui |
+| `DATABASE_URL_UNPOOLED` | connexion Neon directe (migrations/seed) | oui avec Neon |
+| `DIRECT_URL` | surcharge directe explicite (non-Neon / historique) | non |
 | `BETTER_AUTH_SECRET` | signature des sessions, ≥ 32 caractères | oui |
 | `BETTER_AUTH_URL` | URL publique exacte de l'app | oui |
 | `TEST_DATABASE_URL` | base isolée pour les tests d'intégration | non |
+
+`neon deploy` écrit `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_BRANCH`,
+`NEON_BRANCH_ID` et `NEON_FUNCTION_HOST_SUFFIX` dans `.env`. `DIRECT_URL` reste
+prioritaire s'il est présent ; sinon Prisma utilise `DATABASE_URL_UNPOOLED`.
 
 Générer un secret :
 
@@ -59,20 +64,45 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ## Configurer Neon
 
-1. Créer un projet sur <https://console.neon.tech>.
-2. Ouvrir **Connect**.
-3. Copier la chaîne **Pooled connection** dans `DATABASE_URL`.
-4. Décocher le pooling et copier la chaîne directe dans `DIRECT_URL`.
-5. Conserver `sslmode=require`.
-6. Définir `BETTER_AUTH_URL` avec l'URL réelle de l'application (par exemple
-   `http://localhost:3000` en local ou `https://sigsir.example.com` en
-   déploiement).
+Le projet est déjà lié à un projet Neon par `.neon` (ignoré par Git) et déclare
+ses services dans `neon.ts`. Pour reproduire ce branchement sur une nouvelle
+machine :
+
+```bash
+neon --version                  # CLI installée et authentifiée
+neon init -y \
+  --org-id org-floral-wave-29787275 \
+  --project-id wild-darkness-65380600 \
+  --branch production \
+  --services postgres
+neon deploy
+```
+
+`neon deploy` applique `neon.ts`, provisionne le service Postgres et injecte les
+variables Neon dans `.env`. Vérifier ensuite :
+
+```bash
+neon status
+npm run db:migrate:deploy
+npm run db:seed          # développement/démonstration uniquement
+```
+
+Le projet utilise :
+- la connexion **pooled** `DATABASE_URL` pour l'application Next.js ;
+- la connexion **directe** `DATABASE_URL_UNPOOLED` pour Prisma Migrate et le seed.
+
+Le driver retenu est `pg` via `@prisma/adapter-pg`, adapté au runtime Node.js de
+Next.js et au pooler transactionnel Neon. Le pool Prisma est un singleton
+(5 connexions maximum) et n'est pas recréé à chaque requête.
 
 En production (`NODE_ENV=production`), Better Auth émet un cookie
 `__Secure-sigsir.session_token` avec les attributs `HttpOnly`, `Secure` et
 `SameSite=Lax`. L'application doit donc être servie en HTTPS.
 
-Ne jamais coller les chaînes de connexion dans le code, un ticket ou un commit.
+Si la première connexion Prisma retourne `P1001` après une période de
+suspension du compute Neon, relancer la commande : le réveil du compute peut
+dépasser le délai de connexion initial. `neon postgres computes list` permet de
+vérifier que le compute est `active`.
 
 ## Base locale (optionnelle, pour développement)
 
@@ -193,7 +223,8 @@ Puis, dans `.env` :
 TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:5432/sigsir_test"
 ```
 
-Appliquer la migration à cette base de test (la CLI utilise `DIRECT_URL`) :
+Appliquer la migration à cette base de test (la CLI utilise `DIRECT_URL` ou, à
+défaut, `DATABASE_URL_UNPOOLED`) :
 
 ```bash
 # Bash/macOS/Linux
@@ -243,14 +274,17 @@ infraction. Ils ne touchent jamais la base de développement.
 ### `P1001` / base inaccessible
 
 - Vérifier `DATABASE_URL` (pooled) pour l'application.
-- Vérifier `DIRECT_URL` pour les migrations.
+- Vérifier `DATABASE_URL_UNPOOLED` (ou `DIRECT_URL`) pour les migrations.
 - Vérifier que le projet Neon n'est pas suspendu et que `sslmode=require` est
   présent.
+- Après une longue inactivité, relancer la commande : le réveil du compute Neon
+  peut dépasser le premier délai de connexion.
+- `neon postgres computes list` doit montrer un compute `active`.
 - `npm run db:migrate:deploy` doit utiliser la connexion directe.
 
 ### `prisma generate` échoue après installation
 
-- Vérifier que `DIRECT_URL` ou `DATABASE_URL` est présent.
+- Vérifier que `DIRECT_URL` ou `DATABASE_URL_UNPOOLED` est présent.
 - Lancer `npx prisma generate` manuellement.
 - Vérifier que `prisma.config.ts` n'a pas été renommé.
 

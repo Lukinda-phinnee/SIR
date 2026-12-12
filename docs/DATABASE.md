@@ -2,11 +2,14 @@
 
 ## Statut
 
-- SGBD : PostgreSQL (Neon en cible).
+- SGBD : PostgreSQL 18 sur Neon, branche `production`
+  (`wild-darkness-65380600`, région `aws-eu-central-1`).
 - ORM : Prisma ORM 7.10.1, générateur `prisma-client`, adaptateur `pg`.
 - Migration initiale : `prisma/migrations/20261212154128_init/migration.sql`.
-- Appliquée et testée sur PostgreSQL 18.6 local.
-- **Non appliquée sur Neon** à ce stade, faute de credentials fournis.
+- Appliquée sur Neon avec la connexion directe.
+- Seed exécuté sur Neon : 4 utilisateurs, 4 conducteurs, 5 véhicules,
+  15 infractions, 8 paiements fictifs.
+- Également vérifiée sur PostgreSQL 18.6 local.
 
 Le schéma est validé par `npx prisma validate` et le client est généré dans
 `src/generated/prisma` (répertoire ignoré par Git).
@@ -222,6 +225,7 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 - Workflow normal : `npm run db:migrate` en développement,
   `npm run db:migrate:deploy` sur Neon/production.
 - `prisma db push` n'est pas le workflow retenu.
-- `prisma.config.ts` utilise `DIRECT_URL` pour les migrations.
+- `prisma.config.ts` utilise `DIRECT_URL` ou, à défaut,
+  `DATABASE_URL_UNPOOLED` pour les migrations.
 - Le seed est idempotent (upserts) et refuse la production sans flag explicite.
 - Comptes et données fictifs uniquement.

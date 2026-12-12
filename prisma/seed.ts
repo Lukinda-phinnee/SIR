@@ -4,11 +4,14 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-const databaseUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+const databaseUrl =
+  process.env.DIRECT_URL ??
+  process.env.DATABASE_URL_UNPOOLED ??
+  process.env.DATABASE_URL;
 
 if (!databaseUrl) {
   throw new Error(
-    "DIRECT_URL ou DATABASE_URL est requis pour exécuter le seed.",
+    "DIRECT_URL, DATABASE_URL_UNPOOLED ou DATABASE_URL est requis pour exécuter le seed.",
   );
 }
 

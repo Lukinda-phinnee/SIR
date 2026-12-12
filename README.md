@@ -8,7 +8,7 @@ des véhicules, des amendes et des paiements simulés.
 > **Prototype scolaire.** SIGSIR n'est connecté à aucun service gouvernemental et
 > ne traite aucun paiement réel. Toutes les données de démonstration sont fictives.
 
-![Tableau de bord SIGSIR](docs/screenshots/02-tableau-de-bord.png)
+![Tableau de bord SIGSIR](docs/screenshots/06-neon-dashboard.png)
 
 ## État de la Phase 1
 
@@ -25,11 +25,12 @@ La fondation technique est implémentée et vérifiée localement :
 - Tableau de bord alimenté exclusivement par des agrégations Prisma.
 - Espace conducteur strictement cloisonné.
 - Seed idempotent et tests unitaires + test d'intégration PostgreSQL.
+- Projet Neon provisionné (`neon.ts`), migration appliquée et seed chargé sur la
+  branche `production`.
 
 **Non inclus dans cette phase** : CRUD complets des modules métier, création
-d'utilisateurs depuis l'interface, paiement réel, réinitialisation de mot de passe,
-vérification d'e-mail et déploiement Neon effectif. Voir
-[les points ouverts](#points-ouverts).
+d'utilisateurs depuis l'interface, paiement réel, réinitialisation de mot de passe
+et vérification d'e-mail. Voir [les points ouverts](#points-ouverts).
 
 ## Stack
 
@@ -38,7 +39,7 @@ vérification d'e-mail et déploiement Neon effectif. Voir
 | Next.js         | 16.5.1 (App Router)   |
 | React           | 19.3.1                |
 | TypeScript      | 5.9.3, `strict: true` |
-| PostgreSQL      | Neon en cible, 18 local vérifié |
+| PostgreSQL      | Neon PostgreSQL 18, branche `production` |
 | Prisma          | 7.10.1                |
 | Better Auth     | 1.7.30                |
 | Tailwind CSS    | 4.3.3                 |
@@ -53,7 +54,7 @@ Prérequis : Node.js ≥ 20.19 (22 ou 26 recommandé), npm, PostgreSQL local ou 
 ```bash
 npm install
 cp .env.example .env
-# Renseigner DATABASE_URL, DIRECT_URL et BETTER_AUTH_SECRET dans .env
+# Renseigner DATABASE_URL, DATABASE_URL_UNPOOLED et BETTER_AUTH_SECRET dans .env
 npm run db:generate
 npm run db:migrate:deploy
 npm run db:seed
@@ -128,22 +129,31 @@ masqués ne constituent jamais une protection.
 
 - `npx prisma validate`, `npx prisma migrate dev` et `npx prisma db seed` exécutés
   sur PostgreSQL 18.6 local.
+- Projet Neon provisionné via `neon init` puis `neon deploy`
+  (branche `production`, région `aws-eu-central-1`).
+- Migration initiale appliquée sur Neon avec la connexion directe ;
+  seed Neon exécuté : 4 utilisateurs, 4 conducteurs, 5 véhicules, 15 infractions,
+  8 paiements.
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
-- `npm test` : 22 tests réussis, dont 3 tests d'intégration PostgreSQL
-  (instantané de tarif, unicité du permis, restriction de suppression).
-- `npm run build` puis `npm run start` : build de production réussi, `/api/health`
-  et `/login` répondent en HTTP 200.
+- `npm test` : 22 tests réussis, dont 3 tests d'intégration exécutés contre la
+  connexion directe Neon (instantané de tarif, unicité du permis, restriction de
+  suppression), avec nettoyage des enregistrements de test.
+- `npm run build` puis `npm start` contre Neon : build de production réussi,
+  `/api/health` répond en HTTP 200 (`database: up`), connexion administrateur et
+  tableau de bord rendus avec les agrégations Neon (15 infractions, 5 amendes en
+  attente, 330,00 € à recouvrer), sans erreur console navigateur.
+- Capture de preuve : [tableau de bord Neon](docs/screenshots/06-neon-dashboard.png).
 - Connexion HTTP réelle, tableau de bord, espace conducteur, déconnexion,
   inscription conducteur et cloisonnement des rôles vérifiés dans un navigateur.
 - Tentative d'injection du rôle `ADMIN` à l'inscription via l'API Better Auth :
   rôle persisté `DRIVER`, aucun administrateur créé.
-- **Non testé** : connexion à une base Neon réelle, faute d'identifiants fournis.
 
 ## Points ouverts
 
-- Les crédentials Neon doivent être ajoutés dans `.env` (voir ci-dessous).
+- Les données de démonstration sont présentes sur la branche Neon `production`
+  (projet éducatif fictif). Ne pas les considérer comme des données réelles.
 - Les modules Infractions, Conducteurs, Véhicules, Amendes, Utilisateurs,
   Rapports, Activités et Paramètres affichent une page d'attente honnête : aucun
   faux CRUD ni résultat simulé.
@@ -157,19 +167,30 @@ masqués ne constituent jamais une protection.
   dépendance est utilisée par l'outillage CLI, pas par le rendu des pages ; à
   surveiller lors d'une prochaine version stable de Prisma 7.
 
-## Configuration Neon requise
+## Configuration Neon
 
-Créer un projet Neon, puis renseigner dans `.env` :
+Le projet est lié à Neon par `neon.ts` et `.neon` (ce dernier ignoré par Git).
+Sur une nouvelle machine ou un nouvel environnement :
+
+```bash
+neon link --project-id wild-darkness-65380600 --branch production
+neon deploy
+```
+
+`neon deploy` applique `neon.ts` et injecte les variables Neon dans `.env`.
+L'application utilise :
 
 ```dotenv
 # Connexion pooled, utilisée par l'application
 DATABASE_URL="postgresql://user:password@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
 
 # Connexion directe, utilisée par Prisma Migrate et le seed
-DIRECT_URL="postgresql://user:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require"
+DATABASE_URL_UNPOOLED="postgresql://user:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require"
 
 BETTER_AUTH_SECRET="<secret de 32 caractères minimum>"
 BETTER_AUTH_URL="http://localhost:3000"
 ```
 
-Le guide complet se trouve dans [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+`DIRECT_URL` reste accepté comme surcharge explicite pour un environnement
+non-Neon. Le guide complet se trouve dans
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
