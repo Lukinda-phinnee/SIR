@@ -213,8 +213,9 @@ Puis se connecter avec `admin@sigsir.local` / `SigsirDemo!2026`.
 Il n'existe **aucune route publique d'inscription administrateur**. Le rôle
 `ADMIN` ne peut pas être fourni par un formulaire client. Pour un nouvel
 environnement de développement, adapter `prisma/seed.ts` ou écrire un script
-d'administration explicite, exécuté avec les secrets serveur. La création
-d'administrateurs depuis l'interface est prévue en Phase 2 (module Utilisateurs).
+d'administration explicite, exécuté avec les secrets serveur. Depuis la Phase 2D,
+un administrateur connecté peut créer des comptes ADMIN, OFFICER ou DRIVER depuis
+`/utilisateurs/nouveau` ; l'action serveur exige la permission `USERS_MANAGE`.
 
 ## Lancer l'application
 
@@ -233,6 +234,8 @@ Pages utiles :
 - `/infractions/nouvelle` (saisie d'un procès-verbal)
 - `/conducteurs`, `/conducteurs/[id]` (registre conducteurs)
 - `/vehicules`, `/vehicules/[id]` (registre véhicules)
+- `/paiements`, `/paiements/nouveau`, `/paiements/[id]`, `/paiements/[id]/recu`
+- `/utilisateurs`, `/utilisateurs/nouveau`, `/utilisateurs/[id]` (ADMIN)
 - `/espace-conducteur` (DRIVER)
 - `/profil`
 - `/api/health`
@@ -252,9 +255,10 @@ npm run build
 ```
 
 Les tests unitaires couvrent la matrice de permissions, le cloisonnement des
-dossiers, les schémas Zod, les règles CRUD, la pagination et la comptabilité des
-paiements. La suite inclut **97 tests** : 62 unitaires et 35 tests d'intégration
-PostgreSQL (dont les 15 scénarios paiements de la Phase 2C).
+dossiers, les schémas Zod, les règles CRUD, la pagination, la comptabilité des
+paiements et la gestion des comptes. La suite inclut **111 tests** : 67 unitaires
+et 44 tests d'intégration PostgreSQL (dont les 15 scénarios paiements de la
+Phase 2C et les 9 scénarios utilisateurs de la Phase 2D).
 
 ### Tests d'intégration PostgreSQL
 
@@ -307,14 +311,20 @@ Les tests d'intégration vérifient notamment :
 - le rollback lorsque l'audit échoue ;
 - la modification propriétaire et administrative des infractions ;
 - les paiements partiels/totaux, soldes, surpaiement, idempotence, concurrence,
-  unicité des références, isolation conducteur et remboursements (Phase 2C).
+  unicité des références, isolation conducteur et remboursements (Phase 2C) ;
+- la création de compte avec hash Better Auth, les doublons d'e-mail, l'édition
+  identité/rôle, l'activation/désactivation, la révocation de session,
+  l'auto-protection administrateur et l'audit utilisateur (Phase 2D).
 
 ### Vérification E2E navigateur
 
-Le scénario Phase 2C est versionné dans `scripts/e2e-payment.cjs`. Il pilote un
-Chrome headless via le protocole DevTools et vérifie connexion, registre,
-recherche du PV, aperçu serveur du solde, encaissement, détail, reçu imprimable
-et registre rafraîchi.
+Le scénario Phase 2C est versionné dans `scripts/e2e-payment.cjs` : connexion,
+registre, recherche du PV, aperçu serveur du solde, encaissement, détail, reçu
+imprimable et registre rafraîchi. Le scénario Phase 2D est dans
+`scripts/e2e-users.cjs`. Les deux pilotent un Chrome headless via le protocole
+DevTools. Le scénario utilisateurs vérifie la liste, la création, l'édition, la
+désactivation/réactivation, la recherche, le refus d'accès OFFICER et les entrées
+d'audit, puis supprime le compte de test.
 
 ```bash
 # Serveur de production local déjà construit, sur un port dédié
@@ -325,17 +335,21 @@ node node_modules/next/dist/bin/next start -p 3001
 
 $env:E2E_BASE_URL="http://127.0.0.1:3001"
 node scripts/e2e-payment.cjs
+node scripts/e2e-users.cjs
 ```
 
 Variables : `E2E_VIOLATION_REFERENCE`, `E2E_PAYMENT_AMOUNT`,
 `E2E_EXPECTED_FINE`, `E2E_NOTES`, `E2E_PAYMENT_ID`, `E2E_EXPECTED_STATUS`,
-`E2E_EMAIL`, `E2E_PASSWORD`, `E2E_CDP_URL`. Les captures et le PDF sont écrits
-dans `e2e-artifacts/` (non versionné). Le script ne crée que des paiements
-simulés sur la branche de développement.
+`E2E_EMAIL`, `E2E_PASSWORD`, `E2E_CDP_URL`. Le scénario utilisateurs accepte en
+plus `E2E_USERS_PASSWORD` (mot de passe du compte créé). Les captures et le PDF
+sont écrits dans `e2e-artifacts/` (non versionné). Les scripts ne créent que des
+données simulées sur la branche de développement.
 
 Les vérifications des Phases 2A et 2B ont également été effectuées dans un
 navigateur contre la branche `dev-phase-2a`. La Phase 2C a été vérifiée contre
-la branche de développement `production` après application des migrations.
+la branche de développement `production` après application des migrations. La
+Phase 2D a été vérifiée dans Chrome headless contre le build local sur la même
+branche.
 
 ## Vérifier l'authentification à la main
 
@@ -347,8 +361,12 @@ la branche de développement `production` après application des migrations.
 6. Vérifier que `/dashboard` redirige vers `/acces-refuse`.
 7. Vérifier que `/espace-conducteur` ne montre que le dossier de ce conducteur.
 8. Se connecter avec un agent, vérifier que `/utilisateurs` est refusé.
-9. Désactiver un compte en base (`isActive = false`) : la session existante est
-   invalidée au prochain chargement et la connexion est refusée.
+9. En ADMIN, créer un compte depuis `/utilisateurs/nouveau`, le modifier, le
+   désactiver puis le réactiver ; vérifier le journal.
+10. Vérifier qu'un administrateur ne peut ni se désactiver ni retirer son propre
+    rôle ADMIN.
+11. Désactiver un compte en base (`isActive = false`) : la session existante est
+    invalidée au prochain chargement et la connexion est refusée.
 
 ## Ajouter un module métier
 

@@ -25,6 +25,11 @@ const SUCCESS_LABELS: Record<string, string> = {
     "Ce paiement avait déjà été enregistré ; aucun doublon n'a été créé.",
   paiement_rembourse:
     "Le remboursement a été enregistré et le solde du procès-verbal a été recalculé.",
+  utilisateur_cree: "Le compte utilisateur a été créé.",
+  utilisateur_modifie: "Le compte utilisateur a été modifié.",
+  utilisateur_active: "Le compte utilisateur a été réactivé.",
+  utilisateur_desactive:
+    "Le compte utilisateur a été désactivé et ses sessions ont été révoquées.",
 };
 
 export function SuccessBanner({

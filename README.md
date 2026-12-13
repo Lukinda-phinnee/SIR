@@ -10,9 +10,9 @@ des véhicules, des amendes et des paiements simulés.
 
 ![Tableau de bord SIGSIR](docs/screenshots/06-neon-dashboard.png)
 
-## État du projet — Phase 1 + Phase 2A + Phase 2B + Phase 2C
+## État du projet — Phase 1 + Phase 2A + Phase 2B + Phase 2C + Phase 2D
 
-La fondation et les quatre modules opérationnels sont implémentés :
+La fondation et les cinq modules opérationnels sont implémentés :
 
 - Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.
 - Composants shadcn/ui (Radix), icônes Lucide.
@@ -57,14 +57,26 @@ La fondation et les quatre modules opérationnels sont implémentés :
     automatiques de statut.
   - Tableau de bord : encaissements, restant dû, paiements réussis, PV
     partiellement payés, taux de recouvrement et derniers paiements.
+- **Phase 2D — Gestion des utilisateurs :**
+  - Registre des comptes avec recherche nom/e-mail, rôle, statut et pagination.
+  - Création ADMIN/OFFICER/DRIVER via Better Auth (hachage dans `Account`, aucun
+    mot de passe stocké dans `User`).
+  - Édition de l'identité et du rôle, activation/désactivation avec révocation
+    des sessions et conservation des données métier.
+  - Garde-fous : un administrateur ne peut ni se désactiver ni retirer son propre
+    rôle ADMIN ; aucune suppression de compte.
+  - Audit transactionnel `USER_CREATED`, `USER_UPDATED`, `USER_ROLE_CHANGED`,
+    `USER_ACTIVATED`, `USER_DEACTIVATED`.
 - Projet Neon provisionné (`neon.ts`). Les Phases 2A, 2B et 2C sont appliquées
   sur la base de développement du projet, la branche Neon nommée `production`.
-  Ce nom est historique : cette branche ne contient aucune donnée réelle et sert
-  uniquement au développement de SIGSIR.
+  La Phase 2D ne nécessite aucune migration. Ce nom est historique : cette
+  branche ne contient aucune donnée réelle et sert uniquement au développement
+  de SIGSIR.
 
 **Non inclus dans cette phase** : paiements réels, remboursements partiels,
-gestion complète des utilisateurs, rapports avancés, journal consultable et
-paramètres. Voir [les points ouverts](#points-ouverts).
+réinitialisation de mot de passe, invitations par e-mail, MFA, personnalisation
+avancée des permissions, rapports avancés, journal consultable et paramètres.
+Voir [les points ouverts](#points-ouverts).
 
 ## Stack
 
@@ -136,7 +148,7 @@ npm run db:reset          # réinitialise la base de développement
 - [Architecture](docs/ARCHITECTURE.md)
 - [Gestion des infractions Phase 2B](docs/VIOLATIONS.md)
 - [Paiements simulés Phase 2C](docs/PAYMENTS.md)
-- [Modèles métier, routes et opérations Phase 2A à 2C](docs/MODULES.md)
+- [Modèles métier, routes et opérations Phase 2A à 2D](docs/MODULES.md)
 - [Base de données](docs/DATABASE.md)
 - [Développement, Neon et tests](docs/DEVELOPMENT.md)
 - [Variables d'environnement](.env.example)
@@ -150,12 +162,14 @@ npm run db:reset          # réinitialise la base de développement
 | Conducteurs | `/conducteurs` | Liste, recherche nom/permis/téléphone, filtre compte, pagination, création, édition, détail, liaison de compte, véhicules, infractions et impayés |
 | Véhicules | `/vehicules` | Liste, recherche immatriculation/marque/modèle, filtres type/conducteur, pagination, création, édition, détail, conducteur et historique |
 | Paiements | `/paiements` | Registre, recherche, filtres méthode/statut/date, pagination, encaissement simulé, détail, reçu imprimable, remboursement admin |
+| Utilisateurs | `/utilisateurs` | Registre ADMIN, recherche nom/e-mail, pagination, création, édition identité/rôle, activation/désactivation, audit |
 
 Les agents disposent d'un accès en lecture aux registres. Ils peuvent enregistrer
 des infractions, modifier leurs propres constats tant que ceux-ci sont en
 attente ou contestés, et encaisser des paiements simulés. Les annulations,
 contestations et remboursements sont réservés aux administrateurs. Chaque
-opération est contrôlée par permission serveur et journalisée.
+opération est contrôlée par permission serveur et journalisée. Le registre des
+utilisateurs et toutes les mutations de compte sont réservés aux ADMIN.
 
 ## Rôles
 
@@ -193,16 +207,18 @@ masqués ne constituent jamais une protection.
 - Une copie de travail `dev-phase-2a` existe également et a servi aux tests
   Phase 2C ; elle contient des paiements E2E supplémentaires.
 - Seed exécuté sur `production` : 4 utilisateurs, 4 conducteurs, 5 véhicules,
-  15 infractions, 8 paiements fictifs. La branche `dev-phase-2a` contient
-  12 paiements après les vérifications navigateur.
+  15 infractions, 8 paiements fictifs. Les campagnes E2E ajoutent des paiements
+  simulés supplémentaires, identifiables par leurs notes.
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
-- `npm test` : **97 tests réussis**, dont 35 tests d'intégration PostgreSQL
+- `npm test` : **111 tests réussis**, dont 44 tests d'intégration PostgreSQL
   exécutés sur une base de test locale isolée et nettoyés après chaque
   exécution. Les 15 scénarios paiements couvrent paiement total/partiel,
   montants invalides, surpaiement, PV annulé/contesté, idempotence, concurrence,
   rôles, isolation conducteur, transition `PAID`, audit et précision décimale.
+  Les 9 scénarios utilisateurs couvrent création/hachage, doublon d'e-mail,
+  édition, auto-protection, révocation de session, permissions et audit.
 - Tests Phase 2C exécutés aussi contre la branche Neon `dev-phase-2a` :
   35/35 tests d'intégration réussis.
 - Tests de bout en bout Phase 2C dans Chrome headless, via
@@ -210,6 +226,11 @@ masqués ne constituent jamais une protection.
   registre, aperçu serveur du solde, paiement partiel de 5,00 € sur
   `INF-2026-0010`, détail, reçu imprimable, PDF et registre rafraîchi.
   Captures et PDF dans `e2e-artifacts/` (non versionné).
+- Tests de bout en bout Phase 2D dans Chrome headless, via
+  `scripts/e2e-users.cjs`, contre le build local : liste, création d'un compte
+  OFFICER, édition, désactivation/réactivation, recherche, refus d'accès OFFICER
+  et audit `USER_CREATED`/`USER_UPDATED`/`USER_DEACTIVATED`/`USER_ACTIVATED`.
+  Le compte de test est supprimé en fin de scénario.
 - Tests de bout en bout Phase 2B dans un navigateur, contre la branche Neon
   `dev-phase-2a` :
   - saisie d'une infraction avec véhicule Seed, conducteur automatique,
@@ -241,17 +262,18 @@ masqués ne constituent jamais une protection.
   chaîne de migrations. Aucun environnement de production réel n'est déployé.
 - La branche `dev-phase-2a` expire automatiquement le **19 décembre 2026**
   (politique `neon.ts`). La recréer depuis `production` si elle disparaît.
-- Les modules Utilisateurs, Rapports, Activités et Paramètres restent des pages
-  d'attente ou des fonctionnalités partielles.
+- La gestion des comptes est volontairement basique : pas de réinitialisation de
+  mot de passe, d'invitation par e-mail, de vérification d'e-mail, de MFA ni de
+  personnalisation des permissions. Les modules Rapports, Activités et Paramètres
+  restent des pages d'attente ou des fonctionnalités partielles.
 - Les remboursements sont totaux uniquement, un par paiement, et réservés aux
   administrateurs. Aucun ajustement manuel de solde n'existe.
-- Pas de suppression d'infraction, de conducteur ou de véhicule exposée dans
-  l'interface ; l'historique est ainsi préservé par conception.
-- Pas de vérification d'e-mail, de réinitialisation de mot de passe ni de MFA.
+- Pas de suppression d'infraction, de conducteur, de véhicule ou de compte
+  exposée dans l'interface ; l'historique est ainsi préservé par conception.
 - Pas de paiement réel, conformément au cadre du projet.
-- Le scénario E2E navigateur Phase 2C est versionné (`scripts/e2e-payment.cjs`)
-  mais n'est pas branché à une CI : il exige Chrome, un build et un serveur
-  local. Les vérifications des phases antérieures restent manuelles.
+- Les scénarios E2E navigateur Phase 2C et 2D sont versionnés
+  (`scripts/e2e-payment.cjs`, `scripts/e2e-users.cjs`) mais ne sont pas branchés
+  à une CI : ils exigent Chrome, un build et un serveur local.
 - `npm audit` signale une vulnérabilité ReDoS (`effect`, GHSA-7589-6fvf-x4pw)
   transitivement via la CLI `prisma@7.10.1`. Le correctif proposé par npm
   rétrograderait vers Prisma 6, ce qui contredirait le choix Prisma 7. La

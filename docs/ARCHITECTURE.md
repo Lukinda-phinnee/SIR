@@ -146,6 +146,9 @@ Principes :
 - Le service Phase 2C (`features/payments`) détient le calcul du solde en
   `Decimal`, le verrou `FOR UPDATE`, l'idempotence, les remboursements et l'audit
   transactionnel.
+- Le service Phase 2D (`features/users`) détient la création de compte compatible
+  Better Auth (hash dans `Account`), la mise à jour d'identité/rôle, l'activation
+  et les garde-fous d'auto-modification.
 - Les mutations métier et leur audit utilisent
   `recordActivityInTransaction()` : si l'audit échoue, la mutation est annulée.
 
@@ -161,13 +164,14 @@ Principes :
 | Véhicules              | `features/vehicles/vehicle.actions.ts`          | Zod, ADMIN, conducteur valide, audit |
 | Infractions            | `features/violations/violation.actions.ts`      | Zod, agent session, idempotence, audit transactionnel |
 | Paiements              | `features/payments/payment.actions.ts`          | Zod, ADMIN/OFFICER, verrou transactionnel, idempotence, audit |
+| Utilisateurs           | `features/users/user.actions.ts`                | Zod, ADMIN, anti-auto-désactivation, audit transactionnel |
 
 Toutes les entrées sont validées par Zod. Le rôle n'est jamais transmis lors de
 l'inscription : le schéma Prisma applique `DRIVER` et Better Auth interdit le
 champ (`input: false`). Les actions Phase 2A/2B vérifient l'identité, la
 permission et l'existence des relations côté serveur avant toute écriture.
 
-## Modules Phase 2A à 2C
+## Modules Phase 2A à 2D
 
 Les routes et services sont détaillés dans [MODULES.md](MODULES.md),
 [VIOLATIONS.md](VIOLATIONS.md) et [PAYMENTS.md](PAYMENTS.md).
@@ -179,6 +183,7 @@ Les routes et services sont détaillés dans [MODULES.md](MODULES.md),
 | Conducteurs | `/conducteurs`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/drivers/driver.service.ts` |
 | Véhicules | `/vehicules`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/vehicles/vehicle.service.ts` |
 | Paiements | `/paiements`, `/nouveau`, `/[id]`, `/[id]/recu` | `features/payments/payment.service.ts` |
+| Utilisateurs | `/utilisateurs`, `/nouveau`, `/[id]` | `features/users/user.service.ts` |
 
 Les listes utilisent des filtres d'URL et une pagination serveur commune
 (`src/lib/pagination.ts`). Les formulaires sont des composants client utilisant
@@ -239,8 +244,11 @@ serveur/client comme props : elles sont résolues côté client.
 
 - Phase 2C livrée : paiements simulés, soldes, `PAID` dérivé, reçus, remboursements
   administrateur, tableau de bord et tests de concurrence.
-- Phase suivante : utilisateurs, journal consultable, rapports et paramètres.
+- Phase 2D livrée : registre des comptes, création compatible Better Auth,
+  édition identité/rôle, activation/désactivation et audit, réservés aux ADMIN.
+- Phase suivante : journal consultable, rapports et paramètres.
 - Phase 3 : export PDF/CSV, notifications opérationnelles, extension des tests E2E.
 - Déploiement : la branche Neon `production` est la base de développement du
-  projet (aucune donnée réelle) et a reçu toute la chaîne 2A/2B/2C. Aucun
-  environnement de production réel n'est déployé à ce stade.
+  projet (aucune donnée réelle) et a reçu toute la chaîne 2A/2B/2C. La Phase 2D
+  ne nécessite aucune migration. Aucun environnement de production réel n'est
+  déployé à ce stade.

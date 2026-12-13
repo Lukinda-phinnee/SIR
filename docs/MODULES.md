@@ -1,10 +1,10 @@
-# Modules opérationnels — Phases 2A à 2C
+# Modules opérationnels — Phases 2A à 2D
 
 Cette page décrit les registres CRUD ajoutés en Phase 2A, leurs routes,
 services, Server Actions, règles métier et procédures de vérification. Le module
 central des infractions (Phase 2B) est décrit dans
-[VIOLATIONS.md](VIOLATIONS.md) et le module paiements (Phase 2C) dans
-[PAYMENTS.md](PAYMENTS.md).
+[VIOLATIONS.md](VIOLATIONS.md), le module paiements (Phase 2C) dans
+[PAYMENTS.md](PAYMENTS.md) et la gestion des comptes (Phase 2D) ci-dessous.
 
 ## Principes communs
 
@@ -35,6 +35,8 @@ central des infractions (Phase 2B) est décrit dans
 | Enregistrer un paiement simulé | ✓ | ✓ | |
 | Rembourser un paiement | ✓ | | |
 | Consulter son historique de paiements | | | ✓ |
+| Lister, créer et modifier des comptes | ✓ | | |
+| Activer/désactiver un compte | ✓ | | |
 
 ## A — Types d'infractions
 
@@ -216,6 +218,55 @@ central des infractions (Phase 2B) est décrit dans
 - `PAYMENT_REFUNDED`
 - `VIOLATION_STATUS_CHANGED` (transition automatique)
 
+## E — Utilisateurs (Phase 2D)
+
+### Routes
+
+| Route | Description |
+| --- | --- |
+| `/utilisateurs` | Liste, recherche nom/e-mail, pagination, accès ADMIN |
+| `/utilisateurs/nouveau` | Création d'un compte ADMIN/OFFICER/DRIVER |
+| `/utilisateurs/[id]` | Détail, édition identité/rôle, activation/désactivation, audit |
+
+### Fichiers
+
+- Validation : `src/features/users/user.validation.ts`
+- Service : `src/features/users/user.service.ts`
+- Actions : `src/features/users/user.actions.ts`
+- Formulaires/statut : `src/app/(dashboard)/utilisateurs/nouveau/user-create-form.tsx`, `src/app/(dashboard)/utilisateurs/[id]/user-edit-form.tsx`, `src/app/(dashboard)/utilisateurs/[id]/user-status-control.tsx`
+- Pages : `src/app/(dashboard)/utilisateurs/`
+
+### Fonctions serveur
+
+- `listUsers()`
+- `getUserDetails()`
+- `createManagedUser()`
+- `updateManagedUser()`
+- `setManagedUserActive()`
+
+### Règles
+
+- Accès et mutations réservés à la permission `USERS_MANAGE` (ADMIN).
+- Création compatible Better Auth : utilisateur et compte `credential` écrits
+  dans une même transaction, mot de passe haché via `hashPassword` ; aucun mot
+  de passe ni hash n'est stocké dans `User` ou renvoyé au client.
+- E-mail unique, normalisé en minuscules ; doublon refusé.
+- Rôle limité à `ADMIN`, `OFFICER` ou `DRIVER`.
+- L'e-mail sert d'identifiant et n'est pas modifiable dans ce module.
+- Un administrateur ne peut ni se désactiver, ni retirer son propre rôle ADMIN.
+- La désactivation conserve toutes les données métier et révoque les sessions ;
+  aucune suppression de compte n'est exposée.
+- Les enregistrements métier liés (infractions, paiements, audit) restent
+  consultables après désactivation.
+
+### Audit
+
+- `USER_CREATED`
+- `USER_UPDATED`
+- `USER_ROLE_CHANGED`
+- `USER_ACTIVATED`
+- `USER_DEACTIVATED`
+
 ## Vérification manuelle des modules
 
 ### Catégories
@@ -263,12 +314,26 @@ central des infractions (Phase 2B) est décrit dans
 8. En OFFICER, l'action de remboursement doit être refusée.
 9. En DRIVER, `/paiements` doit rediriger vers `/acces-refuse`.
 
+### Utilisateurs
+
+1. Se connecter en ADMIN, ouvrir `/utilisateurs`, rechercher et paginer.
+2. Créer un compte OFFICER, vérifier le nom, le rôle et le statut.
+3. Se connecter avec ce compte, puis vérifier que `/utilisateurs` redirige vers
+   `/acces-refuse`.
+4. Modifier le nom et le rôle, vérifier `USER_UPDATED` et `USER_ROLE_CHANGED`.
+5. Désactiver le compte via la boîte de confirmation : les sessions sont
+   révoquées, les données liées restent intactes.
+6. Réactiver le compte.
+7. Tenter de désactiver son propre compte ou de retirer son rôle ADMIN : refus
+   serveur attendu.
+
 ## Vérifications automatiques
 
 - `npm test` exécute les schémas Zod, la matrice de permissions, la pagination et
   les intégrations PostgreSQL.
 - Les tests d'intégration vérifient : création, recherche, doublons, liaison de
   compte, conducteur invalide, instantané de tarif, audit transactionnel et
-  refus d'autorisation.
+  refus d'autorisation, ainsi que la création/édition/désactivation des comptes
+  et les garde-fous administrateur.
 - `npm run typecheck`, `npm run lint` et `npm run build` font partie de la
   validation obligatoire.

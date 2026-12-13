@@ -20,8 +20,8 @@
 - Les quatre migrations sont appliquées sur `production`, `dev-phase-2a` et sur
   la base de test locale isolée.
 - Seed exécuté sur `production` : 4 utilisateurs, 4 conducteurs, 5 véhicules,
-  15 infractions, 8 paiements fictifs. `dev-phase-2a` contient 12 paiements
-  après les vérifications navigateur.
+  15 infractions, 8 paiements fictifs. Les campagnes E2E ajoutent des paiements
+  simulés supplémentaires, identifiables par leurs notes.
 
 Le schéma est validé par `npx prisma validate` et le client est généré dans
 `src/generated/prisma` (répertoire ignoré par Git).
@@ -302,6 +302,9 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 - La chaîne 2A/2B/2C a été appliquée à la branche Neon de développement
   nommée `production`, à `dev-phase-2a` et à la base locale d'intégration.
   Aucun environnement de production réel n'existe pour ce projet éducatif.
+- La Phase 2D (gestion des utilisateurs) ne modifie pas le schéma : elle réutilise
+  `User`, `Account` et `ActivityLog`. Aucune migration supplémentaire n'est donc
+  nécessaire.
 - Le seed est idempotent (upserts) et refuse de s'exécuter lorsque
   `NODE_ENV=production`, sauf flag explicite.
 - Comptes et données fictifs uniquement.
