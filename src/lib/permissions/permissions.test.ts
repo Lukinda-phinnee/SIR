@@ -51,6 +51,10 @@ describe("matrice de permissions", () => {
     expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_UPDATE)).toBe(true);
     expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_CANCEL)).toBe(false);
     expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_DISPUTE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.PAYMENTS_READ)).toBe(true);
+    expect(hasPermission("OFFICER", PERMISSIONS.PAYMENTS_CREATE)).toBe(true);
+    expect(hasPermission("OFFICER", PERMISSIONS.PAYMENTS_REFUND)).toBe(false);
+    expect(hasPermission("ADMIN", PERMISSIONS.PAYMENTS_REFUND)).toBe(true);
   });
 
   it("accorde à l'administrateur les opérations sensibles sur les infractions", () => {

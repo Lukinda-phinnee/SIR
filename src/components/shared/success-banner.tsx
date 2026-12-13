@@ -19,6 +19,12 @@ const SUCCESS_LABELS: Record<string, string> = {
   infraction_annulee: "L'infraction a été annulée.",
   infraction_contestee: "La contestation a été enregistrée.",
   contestation_cloturee: "La contestation a été clôturée.",
+  paiement_enregistre:
+    "Le paiement simulé a été enregistré et le solde du procès-verbal a été recalculé.",
+  paiement_deja_enregistre:
+    "Ce paiement avait déjà été enregistré ; aucun doublon n'a été créé.",
+  paiement_rembourse:
+    "Le remboursement a été enregistré et le solde du procès-verbal a été recalculé.",
 };
 
 export function SuccessBanner({

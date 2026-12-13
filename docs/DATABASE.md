@@ -36,7 +36,7 @@ User 1──0..1 Driver 1──* Vehicle 1──* Violation *──1 ViolationCa
   │                │                     │
   │                └─────────────────────┘
   │                                      │
-  ├──* Session                           └──0..1 Payment
+  ├──* Session                           └──* Payment
   ├──* Account
   ├──* ActivityLog
   └──* Violation (officerId)
@@ -47,7 +47,9 @@ Driver 1──* Violation : historique
 Vehicle 1──* Violation : véhicule verbalisé
 ViolationCategory 1──* Violation : catégorie
 User (OFFICER) 1──* Violation : agent verbalisateur
-Violation 1──0..1 Payment : paiement simulé
+Violation 1──* Payment : paiements simulés (total ou partiels)
+Payment 1──0..1 PaymentRefund : remboursement total auditable
+User 1──* Payment : agent ayant enregistré
 User 1──* ActivityLog : audit
 ```
 
@@ -161,29 +163,50 @@ les infractions passées. Un test d'intégration le vérifie.
 | --- | --- |
 | `PENDING` | `DISPUTED`, `CANCELLED` |
 | `DISPUTED` | `PENDING`, `CANCELLED` |
-| `PAID` | aucune dans cette phase |
+| `PAID` | `PENDING` (remboursement total uniquement) |
 | `CANCELLED` | aucune |
 
-`PAID` sera écrit par la Phase 2C dans une transaction de paiement. Aucune
-Server Action de Phase 2B ne permet de forcer ce statut. Les transitions sont
-centralisées dans `violation.service.ts` et testées.
+`PAID` est écrit exclusivement par la transaction de paiement, lorsque le solde
+calculé atteint zéro. Aucune Server Action ne permet de forcer ce statut :
+`ALLOWED_VIOLATION_TRANSITIONS.PAID` est vide. Un remboursement total d'un
+paiement sur un PV `PAID` le repasse à `PENDING`.
 
 ### Payment
 
 | Champ | Type | Contraintes |
 | --- | --- | --- |
 | `id` | text | PK |
-| `violationId` | text | unique, FK `RESTRICT` |
-| `amount` | `Decimal(12,2)` | montant payé |
-| `paymentReference` | text | unique |
-| `paymentMethod` | enum `PaymentMethod` | espèces, carte, mobile money, virement |
-| `status` | enum `PaymentStatus` | `PENDING`, `COMPLETED`, `FAILED`, `REFUNDED` |
+| `violationId` | text | FK `RESTRICT`, index `(violationId, status)` |
+| `paymentReference` | text | unique, générée serveur (`PAY-…`) |
+| `amount` | `Decimal(12,2)` | strictement positif |
+| `paymentMethod` | enum `PaymentMethod` | espèces, virement, mobile money, carte |
+| `status` | enum `PaymentStatus` | défaut `COMPLETED` ; `PENDING`, `FAILED`, `REFUNDED` |
 | `paymentDate` | timestamptz(3) | date simulée |
+| `recordedById` | text | FK `User` `RESTRICT`, agent authentifié |
+| `notes` | text | optionnel |
+| `idempotencyKey` | text | unique, nullable |
+| `createdAt`, `updatedAt` | timestamptz(3) | UTC |
+
+Relation 1–**N** : une infraction peut recevoir plusieurs paiements partiels.
+Le solde est calculé en additionnant les paiements `COMPLETED`, jamais stocké
+comme vérité parallèle. Aucun paiement réel n'est traité.
+
+### PaymentRefund
+
+| Champ | Type | Contraintes |
+| --- | --- | --- |
+| `id` | text | PK |
+| `paymentId` | text | unique, FK `Payment` `RESTRICT` |
+| `refundReference` | text | unique (`REF-…`) |
+| `amount` | `Decimal(12,2)` | égal au montant du paiement |
+| `reason` | text | requis |
+| `refundedById` | text | FK `User`, administrateur |
+| `idempotencyKey` | text | unique, nullable |
 | `createdAt` | timestamptz(3) | UTC |
 
-Relation 1–1 : le prototype éducatif enregistre au plus un paiement par
-infraction. Une évolution vers des paiements partiels nécessitera de retirer
-l'unicité et d'ajouter une somme agrégée. Aucun paiement réel n'est traité.
+Le paiement d'origine n'est jamais supprimé. Le remboursement est total et
+unique ; le statut du paiement passe à `REFUNDED` et le solde du PV est
+recalculé dans la même transaction.
 
 ### ActivityLog
 
@@ -237,6 +260,8 @@ la mutation métier. Si l'écriture d'audit échoue, la mutation est annulée.
 | `Vehicle` → `Driver` | RESTRICT (préserver l'historique) |
 | `Violation` → `Driver`, `Vehicle`, `Category`, `Officer` | RESTRICT |
 | `Payment` → `Violation` | RESTRICT |
+| `Payment` → `User` (`recordedById`) | RESTRICT |
+| `PaymentRefund` → `Payment` | RESTRICT |
 | `ActivityLog.userId` → `User` | SET NULL |
 
 Aucune suppression en cascadée destructive ne peut effacer un historique
@@ -262,9 +287,14 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 - `prisma db push` n'est pas le workflow retenu.
 - `prisma.config.ts` utilise `DIRECT_URL` ou, à défaut,
   `DATABASE_URL_UNPOOLED` pour les migrations.
-- La migration Phase 2B ajoute uniquement des colonnes nullables et des index,
-  sans réécriture destructive des données.
-- Après déploiement de la Phase 2B en production, exécuter
-  `npm run db:migrate:deploy` sur la branche de production.
+- Migrations Phase 2C :
+  - `20261213130000_add_payment_management` : passage de Payment en 1–N,
+    colonnes `recordedById`, `notes`, `idempotencyKey`, `updatedAt`, table
+    `PaymentRefund`, index et contraintes uniques. Les lignes existantes sont
+    backfillées (`recordedById = Violation.officerId`) avant le NOT NULL.
+- La migration Phase 2C a été appliquée à la branche Neon de développement et
+  à la base locale d'intégration. La production n'a reçu ni 2A, ni 2B, ni 2C.
+- Après revue de toute la chaîne, exécuter `npm run db:migrate:deploy` sur la
+  branche de production avant tout déploiement applicatif.
 - Le seed est idempotent (upserts) et refuse la production sans flag explicite.
 - Comptes et données fictifs uniquement.

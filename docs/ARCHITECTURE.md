@@ -110,6 +110,8 @@ des constantes typées, utilisées par la navigation, les pages et les actions.
 | Gérer catégories et tarifs            |  ✓    |         |        |
 | Lire catégories                       |  ✓    |   ✓     |        |
 | Consulter les amendes / paiements     |  ✓    |   ✓     |        |
+| Enregistrer un paiement simulé        |  ✓    |   ✓     |        |
+| Rembourser un paiement                |  ✓    |         |        |
 | Rapports                              |  ✓    |   ✓     |        |
 | Utilisateurs, journal, paramètres     |  ✓    |         |        |
 | Espace conducteur personnel           |       |         |   ✓    |
@@ -141,6 +143,9 @@ Principes :
 - Le service Phase 2B (`features/violations`) détient la génération de
   références, l'idempotence, le snapshot tarifaire, les transitions de statut et
   l'audit transactionnel.
+- Le service Phase 2C (`features/payments`) détient le calcul du solde en
+  `Decimal`, le verrou `FOR UPDATE`, l'idempotence, les remboursements et l'audit
+  transactionnel.
 - Les mutations métier et leur audit utilisent
   `recordActivityInTransaction()` : si l'audit échoue, la mutation est annulée.
 
@@ -155,16 +160,17 @@ Principes :
 | Conducteurs            | `features/drivers/driver.actions.ts`            | Zod, ADMIN, liaison, audit    |
 | Véhicules              | `features/vehicles/vehicle.actions.ts`          | Zod, ADMIN, conducteur valide, audit |
 | Infractions            | `features/violations/violation.actions.ts`      | Zod, agent session, idempotence, audit transactionnel |
+| Paiements              | `features/payments/payment.actions.ts`          | Zod, ADMIN/OFFICER, verrou transactionnel, idempotence, audit |
 
 Toutes les entrées sont validées par Zod. Le rôle n'est jamais transmis lors de
 l'inscription : le schéma Prisma applique `DRIVER` et Better Auth interdit le
 champ (`input: false`). Les actions Phase 2A/2B vérifient l'identité, la
 permission et l'existence des relations côté serveur avant toute écriture.
 
-## Modules Phase 2A et 2B
+## Modules Phase 2A à 2C
 
-Les routes et services sont détaillés dans [MODULES.md](MODULES.md) et
-[VIOLATIONS.md](VIOLATIONS.md).
+Les routes et services sont détaillés dans [MODULES.md](MODULES.md),
+[VIOLATIONS.md](VIOLATIONS.md) et [PAYMENTS.md](PAYMENTS.md).
 
 | Module | Routes | Service |
 | --- | --- | --- |
@@ -172,6 +178,7 @@ Les routes et services sont détaillés dans [MODULES.md](MODULES.md) et
 | Catégories | `/types-infractions`, `/nouvelle`, `/[id]`, `/[id]/modifier` | `features/violation-categories/category.service.ts` |
 | Conducteurs | `/conducteurs`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/drivers/driver.service.ts` |
 | Véhicules | `/vehicules`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/vehicles/vehicle.service.ts` |
+| Paiements | `/paiements`, `/nouveau`, `/[id]`, `/[id]/recu` | `features/payments/payment.service.ts` |
 
 Les listes utilisent des filtres d'URL et une pagination serveur commune
 (`src/lib/pagination.ts`). Les formulaires sont des composants client utilisant
@@ -182,8 +189,9 @@ Les listes utilisent des filtres d'URL et une pagination serveur commune
 - Enregistrement initial : `PENDING`.
 - `PENDING` → `DISPUTED` ou `CANCELLED`.
 - `DISPUTED` → `PENDING` (clôture) ou `CANCELLED`.
-- `PAID` est terminal et ne peut être atteint que par le futur service de
-  paiement de la Phase 2C.
+- `PAID` ne peut être atteint que par le service de paiement, lorsque le solde
+  calculé atteint zéro. Aucune action ne permet de le forcer.
+- Un remboursement total d'un paiement sur un PV `PAID` le repasse à `PENDING`.
 - Aucune suppression d'infraction.
 - La référence, le tarif snapshot, le véhicule, le conducteur, la catégorie,
   l'agent et le statut sont immuables via l'édition ordinaire.
@@ -229,9 +237,9 @@ serveur/client comme props : elles sont résolues côté client.
 
 ## Évolutions prévues
 
-- Phase 2C : enregistrement des paiements simulés, passage contrôlé à `PAID`,
-  reçus et historique de paiement.
+- Phase 2C livrée : paiements simulés, soldes, `PAID` dérivé, reçus, remboursements
+  administrateur, tableau de bord et tests de concurrence.
 - Phase suivante : utilisateurs, journal consultable, rapports et paramètres.
-- Phase 3 : export PDF/CSV, notifications opérationnelles, tests de bout en bout.
-- Déploiement : appliquer d'abord les migrations Phase 2A/2B à la branche Neon de
-  production, puis déployer sur un hébergeur Next.js compatible avec HTTPS.
+- Phase 3 : export PDF/CSV, notifications opérationnelles, extension des tests E2E.
+- Déploiement : la production n'a reçu aucune migration 2A/2B/2C. Appliquer toute
+  la chaîne après revue, puis déployer sur un hébergeur Next.js compatible HTTPS.

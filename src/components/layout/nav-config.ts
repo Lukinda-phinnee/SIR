@@ -61,10 +61,10 @@ const NAV_GROUPS: NavGroup[] = [
         permission: PERMISSIONS.VEHICLES_READ,
       },
       {
-        label: "Amendes et paiements",
-        href: "/amendes",
+        label: "Paiements",
+        href: "/paiements",
         icon: ReceiptText,
-        permission: PERMISSIONS.FINES_READ,
+        permission: PERMISSIONS.PAYMENTS_READ,
       },
       {
         label: "Types d'infractions",

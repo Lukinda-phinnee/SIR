@@ -70,9 +70,10 @@ Avant toute migration ou opération destructive :
 neon status
 ```
 
-La Phase 2B est développée sur la branche **`dev-phase-2a`**, créée depuis
-`production` et expirant le 19 décembre 2026 selon la politique de `neon.ts`.
-La branche `production` n'a reçu **aucune** des migrations Phase 2A/2B.
+La Phase 2C est développée sur la branche Neon **`dev-phase-2a`** (branche de
+développement du projet), créée depuis `production` et expirant le
+19 décembre 2026 selon la politique de `neon.ts`. La branche `production` n'a
+reçu **aucune** des migrations Phase 2A, 2B ou 2C.
 
 Créer ou rejoindre la branche de développement :
 
@@ -249,8 +250,9 @@ npm run build
 ```
 
 Les tests unitaires couvrent la matrice de permissions, le cloisonnement des
-dossiers, les schémas Zod, les règles CRUD et la pagination. La suite inclut
-70 tests, dont 20 tests d'intégration PostgreSQL.
+dossiers, les schémas Zod, les règles CRUD, la pagination et la comptabilité des
+paiements. La suite inclut **97 tests** : 62 unitaires et 35 tests d'intégration
+PostgreSQL (dont les 15 scénarios paiements de la Phase 2C).
 
 ### Tests d'intégration PostgreSQL
 
@@ -301,13 +303,35 @@ Les tests d'intégration vérifient notamment :
 - les catégories inactives, véhicules inexistants et incohérences de relation ;
 - les transitions de statut et l'interdiction de forcer `PAID` ;
 - le rollback lorsque l'audit échoue ;
-- la modification propriétaire et administrative des infractions.
+- la modification propriétaire et administrative des infractions ;
+- les paiements partiels/totaux, soldes, surpaiement, idempotence, concurrence,
+  unicité des références, isolation conducteur et remboursements (Phase 2C).
 
-Les vérifications de bout en bout des écrans et Server Actions ont été
-effectuées dans un navigateur contre la branche `dev-phase-2a` ; elles ne sont
-pas versionnées. La Phase 2B a vérifié la saisie, l'édition, la recherche, les
-filtres, la pagination, la contestation, la clôture, l'annulation, l'historique et
-le refus d'accès conducteur.
+### Vérification E2E navigateur
+
+Le scénario Phase 2C est versionné dans `scripts/e2e-payment.cjs`. Il pilote un
+Chrome headless via le protocole DevTools et vérifie connexion, registre,
+recherche du PV, aperçu serveur du solde, encaissement, détail, reçu imprimable
+et registre rafraîchi.
+
+```bash
+# Serveur de production local déjà construit, sur un port dédié
+node node_modules/next/dist/bin/next start -p 3001
+
+# Chrome avec port de débogage
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --remote-debugging-port=9222 --user-data-dir="$env:TEMP\sigsir-e2e-chrome" about:blank
+
+$env:E2E_BASE_URL="http://127.0.0.1:3001"
+node scripts/e2e-payment.cjs
+```
+
+Variables : `E2E_VIOLATION_REFERENCE`, `E2E_PAYMENT_AMOUNT`,
+`E2E_EXPECTED_FINE`, `E2E_NOTES`, `E2E_EMAIL`, `E2E_PASSWORD`. Les captures et
+le PDF sont écrits dans `e2e-artifacts/` (non versionné). Le script ne crée que
+des paiements simulés sur la branche de développement.
+
+Les vérifications des Phases 2A et 2B ont également été effectuées dans un
+navigateur contre la branche `dev-phase-2a`.
 
 ## Vérifier l'authentification à la main
 

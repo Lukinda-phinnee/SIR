@@ -1,7 +1,9 @@
 import "server-only";
 
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions";
+import { calculatePaymentBalance } from "@/features/payments/payment-balance";
 import type {
   Actor,
   PaymentMethod,
@@ -27,6 +29,7 @@ export type DriverViolationItem = {
   location: string;
   status: ViolationStatus;
   fineAmount: string;
+  outstandingAmount: string;
 };
 
 export type DriverPaymentItem = {
@@ -103,7 +106,8 @@ export async function getDriverPortalData(
           fineAmountSnapshot: true,
           category: { select: { name: true } },
           vehicle: { select: { registrationNumber: true } },
-          payment: {
+          payments: {
+            orderBy: { paymentDate: "desc" },
             select: {
               id: true,
               paymentReference: true,
@@ -128,30 +132,34 @@ export async function getDriverPortalData(
   );
 
   const pendingAmount = pendingViolations.reduce(
-    (sum, violation) => sum + Number(violation.fineAmountSnapshot),
-    0,
+    (sum, violation) =>
+      sum.plus(
+        calculatePaymentBalance(
+          violation.fineAmountSnapshot,
+          violation.payments,
+        ).outstandingAmount,
+      ),
+    new Prisma.Decimal(0),
   );
-  const paidAmount = paidViolations.reduce(
-    (sum, violation) => sum + Number(violation.fineAmountSnapshot),
-    0,
+  const paidAmount = driver.violations.reduce(
+    (sum, violation) =>
+      violation.payments
+        .filter((payment) => payment.status === "COMPLETED")
+        .reduce((paymentSum, payment) => paymentSum.plus(payment.amount), sum),
+    new Prisma.Decimal(0),
   );
 
   const payments = driver.violations
     .flatMap((violation) =>
-      violation.payment
-        ? [
-            {
-              id: violation.payment.id,
-              paymentReference: violation.payment.paymentReference,
-              amount: violation.payment.amount.toFixed(2),
-              paymentMethod:
-                violation.payment.paymentMethod as PaymentMethod,
-              status: violation.payment.status as PaymentStatus,
-              paymentDate: violation.payment.paymentDate,
-              violationReference: violation.referenceNumber,
-            },
-          ]
-        : [],
+      violation.payments.map((payment) => ({
+        id: payment.id,
+        paymentReference: payment.paymentReference,
+        amount: payment.amount.toFixed(2),
+        paymentMethod: payment.paymentMethod as PaymentMethod,
+        status: payment.status as PaymentStatus,
+        paymentDate: payment.paymentDate,
+        violationReference: violation.referenceNumber,
+      })),
     )
     .sort(
       (a, b) => b.paymentDate.getTime() - a.paymentDate.getTime(),
@@ -175,6 +183,10 @@ export async function getDriverPortalData(
       location: violation.location,
       status: violation.status as ViolationStatus,
       fineAmount: violation.fineAmountSnapshot.toFixed(2),
+      outstandingAmount: calculatePaymentBalance(
+        violation.fineAmountSnapshot,
+        violation.payments,
+      ).outstandingAmount.toFixed(2),
     })),
     payments,
     metrics: {

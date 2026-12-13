@@ -260,7 +260,10 @@ export default async function DriverPortalPage() {
                   Date
                 </TableHead>
                 <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                  Montant
+                  Amende
+                </TableHead>
+                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                  Solde dû
                 </TableHead>
                 <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                   Statut
@@ -286,6 +289,9 @@ export default async function DriverPortalPage() {
                   </TableCell>
                   <TableCell className="px-2 py-2.5 text-xs font-medium tabular-nums">
                     {formatCurrency(violation.fineAmount)}
+                  </TableCell>
+                  <TableCell className="px-2 py-2.5 text-xs font-medium tabular-nums">
+                    {formatCurrency(violation.outstandingAmount)}
                   </TableCell>
                   <TableCell className="px-2 py-2.5">
                     <StatusBadge kind="violation" status={violation.status} />

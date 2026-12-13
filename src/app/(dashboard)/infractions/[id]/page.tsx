@@ -10,6 +10,7 @@ import {
   History,
   MapPin,
   Pencil,
+  Plus,
   ShieldCheck,
   Tags,
   UserRound,
@@ -29,7 +30,6 @@ import {
 import {
   PAYMENT_METHOD_LABELS,
   VEHICLE_TYPE_LABELS,
-  type PaymentMethod,
   type VehicleType,
 } from "@/types/domain";
 import {
@@ -64,6 +64,12 @@ export default async function ViolationDetailPage({
   });
   const canCancel = hasPermission(actor.role, PERMISSIONS.INFRACTIONS_CANCEL);
   const canDispute = hasPermission(actor.role, PERMISSIONS.INFRACTIONS_DISPUTE);
+  const canRegisterPayment =
+    hasPermission(actor.role, PERMISSIONS.PAYMENTS_CREATE) &&
+    violation.status !== "CANCELLED" &&
+    violation.status !== "DISPUTED" &&
+    violation.status !== "PAID" &&
+    Number(violation.balance.outstandingAmount) > 0;
 
   return (
     <PageContainer>
@@ -97,6 +103,16 @@ export default async function ViolationDetailPage({
                 <Link href={`/infractions/${violation.id}/modifier`}>
                   <Pencil className="size-4" aria-hidden="true" />
                   Modifier
+                </Link>
+              </Button>
+            ) : null}
+            {canRegisterPayment ? (
+              <Button asChild className="h-9 gap-2 rounded-lg px-3 text-[13px]">
+                <Link
+                  href={`/paiements/nouveau?infraction=${violation.referenceNumber}`}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Encaisser
                 </Link>
               </Button>
             ) : null}
@@ -260,54 +276,95 @@ export default async function ViolationDetailPage({
           </p>
         </article>
 
-        {violation.payment ? (
-          <article className={cardClass}>
-            <div className="mb-3 flex items-center gap-2">
+        <article className={cardClass}>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
               <CreditCard className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold">Paiement simulé</h2>
+              <h2 className="text-sm font-semibold">Solde et paiements</h2>
             </div>
-            <dl className="flex flex-col gap-2 text-[11px]">
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Référence</dt>
-                <dd className="font-mono">{violation.payment.reference}</dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Montant</dt>
-                <dd className="font-medium tabular-nums">
-                  {formatCurrency(violation.payment.amount)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Méthode</dt>
-                <dd>
-                  {PAYMENT_METHOD_LABELS[
-                    violation.payment.method as PaymentMethod
-                  ]}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-muted-foreground">Statut</dt>
-                <dd>
-                  <StatusBadge
-                    kind="payment"
-                    status={violation.payment.status}
-                  />
-                </dd>
-              </div>
-            </dl>
-          </article>
-        ) : (
-          <article className={cardClass}>
-            <div className="mb-3 flex items-center gap-2">
-              <CreditCard className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold">Paiement</h2>
+            <span className="text-[10px] font-medium text-muted-foreground">
+              Simulé
+            </span>
+          </div>
+
+          <dl className="flex flex-col gap-2 text-[11px]">
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Amende initiale</dt>
+              <dd className="font-medium tabular-nums">
+                {formatCurrency(violation.balance.fineAmount)}
+              </dd>
             </div>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Aucun paiement simulé n&apos;est associé à cette infraction. Le
-              paiement relève de la Phase 2C.
-            </p>
-          </article>
-        )}
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Total net encaissé</dt>
+              <dd className="font-medium tabular-nums">
+                {formatCurrency(violation.balance.paidAmount)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Remboursements</dt>
+              <dd className="font-medium tabular-nums">
+                {formatCurrency(violation.balance.refundedAmount)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-border pt-2">
+              <dt className="font-semibold">Solde restant</dt>
+              <dd className="text-sm font-semibold tabular-nums">
+                {formatCurrency(violation.balance.outstandingAmount)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-3 border-t border-border pt-3">
+            {violation.payments.length === 0 ? (
+              <p className="text-[11px] leading-5 text-muted-foreground">
+                Aucun paiement simulé n&apos;est associé à cette infraction.
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
+                {violation.payments.map((payment) => (
+                  <li
+                    key={payment.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        href={`/paiements/${payment.id}`}
+                        className="font-mono text-[10px] font-medium hover:text-primary hover:underline"
+                      >
+                        {payment.reference}
+                      </Link>
+                      <p className="text-[9px] text-muted-foreground">
+                        {formatDateTime(payment.paymentDate)} ·{" "}
+                        {PAYMENT_METHOD_LABELS[payment.method]}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-medium tabular-nums">
+                        {formatCurrency(payment.amount)}
+                      </span>
+                      <StatusBadge kind="payment" status={payment.status} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {canRegisterPayment ? (
+            <Button
+              asChild
+              variant="outline"
+              className="mt-3 h-8 w-full gap-1.5 rounded-lg text-[11px]"
+            >
+              <Link
+                href={`/paiements/nouveau?infraction=${violation.referenceNumber}`}
+              >
+                <Plus className="size-3.5" aria-hidden="true" />
+                Enregistrer un paiement
+              </Link>
+            </Button>
+          ) : null}
+        </article>
 
         <article className={cardClass}>
           <div className="mb-3 flex items-center gap-2">

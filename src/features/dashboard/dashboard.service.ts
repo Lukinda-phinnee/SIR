@@ -1,8 +1,14 @@
 import "server-only";
 
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions";
-import type { Actor, ViolationStatus } from "@/types/domain";
+import type {
+  Actor,
+  PaymentMethod,
+  PaymentStatus,
+  ViolationStatus,
+} from "@/types/domain";
 
 const MONTH_COUNT = 6;
 
@@ -13,6 +19,11 @@ export type DashboardMetricData = {
   pendingFinesCount: number;
   pendingAmount: string;
   weeklyViolations: number;
+  totalCollected: string;
+  totalOutstanding: string;
+  successfulPayments: number;
+  partiallyPaidViolations: number;
+  collectionRate: number;
 };
 
 export type TrendPoint = {
@@ -53,12 +64,24 @@ export type RecentActivityItem = {
   actorName: string | null;
 };
 
+export type RecentPaymentItem = {
+  id: string;
+  reference: string;
+  violationReference: string;
+  driverName: string;
+  amount: string;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  paymentDate: Date;
+};
+
 export type DashboardOverview = {
   metrics: DashboardMetricData;
   trend: TrendPoint[];
   categories: CategoryShare[];
   fineStatuses: FineStatusSummary[];
   recentViolations: RecentViolationItem[];
+  recentPayments: RecentPaymentItem[];
   recentActivity: RecentActivityItem[];
   totalForStatuses: number;
 };
@@ -112,6 +135,11 @@ export async function getDashboardOverview(
     statusGroups,
     recentActivity,
     trendRows,
+    collectedAggregate,
+    activeFineAggregate,
+    activePaidAggregate,
+    partiallyPaidViolations,
+    recentPayments,
   ] = await Promise.all([
     prisma.violation.count(),
     prisma.driver.count(),
@@ -171,6 +199,56 @@ export async function getDashboardOverview(
     prisma.violation.findMany({
       where: { violationDate: { gte: firstMonthStart } },
       select: { status: true, violationDate: true },
+    }),
+    prisma.payment.aggregate({
+      where: {
+        status: "COMPLETED",
+        violation: { status: { not: "CANCELLED" } },
+      },
+      _sum: { amount: true },
+      _count: { _all: true },
+    }),
+    prisma.violation.aggregate({
+      where: { status: { in: ["PENDING", "DISPUTED"] } },
+      _sum: { fineAmountSnapshot: true },
+    }),
+    prisma.payment.aggregate({
+      where: {
+        status: "COMPLETED",
+        violation: { status: { in: ["PENDING", "DISPUTED"] } },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.violation.count({
+      where: {
+        status: "PENDING",
+        payments: { some: { status: "COMPLETED" } },
+      },
+    }),
+    prisma.payment.findMany({
+      orderBy: { paymentDate: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        paymentReference: true,
+        amount: true,
+        paymentMethod: true,
+        status: true,
+        paymentDate: true,
+        violation: {
+          select: {
+            referenceNumber: true,
+            driver: {
+              select: {
+                firstName: true,
+                lastName: true,
+                driverLicenseNumber: true,
+                user: { select: { firstName: true, lastName: true } },
+              },
+            },
+          },
+        },
+      },
     }),
   ]);
 
@@ -240,6 +318,22 @@ export async function getDashboardOverview(
     paid: trendCounts.get(month.key)?.paid ?? 0,
   }));
 
+  const totalCollected =
+    collectedAggregate._sum.amount ?? new Prisma.Decimal(0);
+  const activeFines =
+    activeFineAggregate._sum.fineAmountSnapshot ?? new Prisma.Decimal(0);
+  const activePaid =
+    activePaidAggregate._sum.amount ?? new Prisma.Decimal(0);
+  const totalOutstanding = Prisma.Decimal.max(
+    activeFines.minus(activePaid),
+    0,
+  );
+  const collectionBase = totalCollected.plus(totalOutstanding);
+  const collectionRate = collectionBase.greaterThan(0)
+    ? Math.round(totalCollected.div(collectionBase).mul(100).toNumber() * 10) /
+      10
+    : 0;
+
   return {
     metrics: {
       totalViolations,
@@ -249,6 +343,11 @@ export async function getDashboardOverview(
       pendingAmount:
         pendingAggregate._sum.fineAmountSnapshot?.toFixed(2) ?? "0.00",
       weeklyViolations,
+      totalCollected: totalCollected.toFixed(2),
+      totalOutstanding: totalOutstanding.toFixed(2),
+      successfulPayments: collectedAggregate._count._all,
+      partiallyPaidViolations,
+      collectionRate,
     },
     trend,
     categories: categoryShares,
@@ -276,6 +375,25 @@ export async function getDashboardOverview(
           ? `${violation.driver.firstName ?? ""} ${violation.driver.lastName ?? ""}`.trim()
           : `Permis ${violation.driver.driverLicenseNumber}`,
     })),
+    recentPayments: recentPayments.map((payment) => {
+      const driver = payment.violation.driver;
+      const driverName = driver.user
+        ? `${driver.user.firstName} ${driver.user.lastName}`
+        : driver.firstName || driver.lastName
+          ? `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim()
+          : `Permis ${driver.driverLicenseNumber}`;
+
+      return {
+        id: payment.id,
+        reference: payment.paymentReference,
+        violationReference: payment.violation.referenceNumber,
+        driverName,
+        amount: payment.amount.toFixed(2),
+        method: payment.paymentMethod as PaymentMethod,
+        status: payment.status as PaymentStatus,
+        paymentDate: payment.paymentDate,
+      };
+    }),
     recentActivity: recentActivity.map((activity) => ({
       id: activity.id,
       action: activity.action,

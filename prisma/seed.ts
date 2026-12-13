@@ -482,6 +482,7 @@ async function main() {
           paymentMethod: paymentMethods[paymentIndex % paymentMethods.length],
           status: "COMPLETED",
           paymentDate,
+          recordedById: officers[item.officer].id,
         },
         create: {
           violationId: violation.id,
@@ -490,6 +491,7 @@ async function main() {
           paymentMethod: paymentMethods[paymentIndex % paymentMethods.length],
           status: "COMPLETED",
           paymentDate,
+          recordedById: officers[item.officer].id,
         },
       });
 

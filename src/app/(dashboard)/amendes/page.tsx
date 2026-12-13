@@ -1,26 +1,12 @@
 import type { Metadata } from "next";
-import { ReceiptText } from "lucide-react";
-import { ModulePlaceholder } from "@/components/shared/module-placeholder";
-import { requirePagePermission } from "@/lib/auth/guard";
-import { PERMISSIONS } from "@/lib/permissions";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Amendes et paiements" };
+export const metadata: Metadata = { title: "Paiements" };
 
-export default async function FinesPage() {
-  await requirePagePermission(PERMISSIONS.FINES_READ);
-
-  return (
-    <ModulePlaceholder
-      title="Amendes et paiements"
-      description="Suivi du recouvrement et enregistrement de paiements simulés."
-      icon={ReceiptText}
-      note="La Phase 1 fournit le modèle de données des paiements et le tableau de bord de recouvrement. Le module complet de gestion des amendes et des paiements simulés sera développé en Phase 2. Aucun paiement réel n'est traité."
-      features={[
-        "Liste des amendes et échéances",
-        "Enregistrement de paiements simulés",
-        "Références de paiement uniques",
-        "Historique et statuts de paiement",
-      ]}
-    />
-  );
+/**
+ * Ancienne route de la Phase 1 : le module de paiement vit désormais
+ * sous /paiements. On conserve la redirection pour les liens existants.
+ */
+export default function FinesPage() {
+  redirect("/paiements");
 }

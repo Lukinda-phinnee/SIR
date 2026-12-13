@@ -29,6 +29,7 @@ import type {
   ViolationListQuery,
 } from "@/features/violations/violation.validation";
 import { generateViolationReference } from "@/features/violations/violation-reference";
+import { calculatePaymentBalance } from "@/features/payments/payment-balance";
 import { listSelectableCategories } from "@/features/violation-categories/category.service";
 import {
   listVehicleSelectionOptions,
@@ -146,6 +147,20 @@ export type ViolationDetails = {
     status: PaymentStatus;
     paymentDate: Date;
   } | null;
+  payments: {
+    id: string;
+    reference: string;
+    amount: string;
+    method: PaymentMethod;
+    status: PaymentStatus;
+    paymentDate: Date;
+  }[];
+  balance: {
+    fineAmount: string;
+    paidAmount: string;
+    refundedAmount: string;
+    outstandingAmount: string;
+  };
   history: ViolationHistoryItem[];
 };
 
@@ -334,7 +349,9 @@ export async function listViolations(
         },
       },
       officer: { select: { firstName: true, lastName: true } },
-      payment: {
+      payments: {
+        orderBy: { paymentDate: "desc" },
+        take: 1,
         select: { status: true, paymentReference: true },
       },
     },
@@ -353,8 +370,9 @@ export async function listViolations(
       fineAmount: violation.fineAmountSnapshot.toFixed(2),
       status: violation.status as ViolationStatus,
       officerName: `${violation.officer.firstName} ${violation.officer.lastName}`.trim(),
-      paymentStatus: violation.payment?.status as PaymentStatus | undefined ?? null,
-      paymentReference: violation.payment?.paymentReference ?? null,
+      paymentStatus:
+        (violation.payments[0]?.status as PaymentStatus | undefined) ?? null,
+      paymentReference: violation.payments[0]?.paymentReference ?? null,
       createdAt: violation.createdAt,
     })),
     total,
@@ -410,7 +428,8 @@ export async function getViolationDetails(
       officer: {
         select: { id: true, firstName: true, lastName: true, email: true },
       },
-      payment: {
+      payments: {
+        orderBy: { paymentDate: "desc" },
         select: {
           id: true,
           paymentReference: true,
@@ -436,6 +455,19 @@ export async function getViolationDetails(
       user: { select: { firstName: true, lastName: true } },
     },
   });
+
+  const payments = violation.payments.map((payment) => ({
+    id: payment.id,
+    reference: payment.paymentReference,
+    amount: payment.amount.toFixed(2),
+    method: payment.paymentMethod as PaymentMethod,
+    status: payment.status as PaymentStatus,
+    paymentDate: payment.paymentDate,
+  }));
+  const balance = calculatePaymentBalance(
+    violation.fineAmountSnapshot,
+    violation.payments,
+  );
 
   return {
     id: violation.id,
@@ -476,16 +508,14 @@ export async function getViolationDetails(
     disputeReason: violation.disputeReason,
     createdAt: violation.createdAt,
     updatedAt: violation.updatedAt,
-    payment: violation.payment
-      ? {
-          id: violation.payment.id,
-          reference: violation.payment.paymentReference,
-          amount: violation.payment.amount.toFixed(2),
-          method: violation.payment.paymentMethod as PaymentMethod,
-          status: violation.payment.status as PaymentStatus,
-          paymentDate: violation.payment.paymentDate,
-        }
-      : null,
+    payment: payments[0] ?? null,
+    payments,
+    balance: {
+      fineAmount: balance.fineAmount.toFixed(2),
+      paidAmount: balance.paidAmount.toFixed(2),
+      refundedAmount: balance.refundedAmount.toFixed(2),
+      outstandingAmount: balance.outstandingAmount.toFixed(2),
+    },
     history: activity.map((entry) => ({
       id: entry.id,
       action: entry.action,

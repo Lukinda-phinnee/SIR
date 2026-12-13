@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { recordActivityInTransaction } from "@/lib/audit";
 import {
@@ -23,6 +23,7 @@ import type {
   DriverInput,
   DriverListQuery,
 } from "@/features/drivers/driver.validation";
+import { calculatePaymentBalance } from "@/features/payments/payment-balance";
 
 export type LinkedAccount = {
   id: string;
@@ -300,7 +301,11 @@ export async function getDriverDetails(
           fineAmountSnapshot: true,
           category: { select: { name: true } },
           vehicle: { select: { registrationNumber: true } },
-          payment: { select: { status: true, paymentMethod: true } },
+          payments: {
+            orderBy: { paymentDate: "desc" },
+            take: 1,
+            select: { amount: true, status: true, paymentMethod: true },
+          },
         },
       },
     },
@@ -312,8 +317,14 @@ export async function getDriverDetails(
     (violation) => violation.status === "PENDING",
   );
   const pendingAmount = pending.reduce(
-    (sum, violation) => sum + Number(violation.fineAmountSnapshot),
-    0,
+    (sum, violation) =>
+      sum.plus(
+        calculatePaymentBalance(
+          violation.fineAmountSnapshot,
+          violation.payments,
+        ).outstandingAmount,
+      ),
+    new Prisma.Decimal(0),
   );
 
   return {
@@ -347,9 +358,11 @@ export async function getDriverDetails(
       location: violation.location,
       status: violation.status as ViolationStatus,
       amount: violation.fineAmountSnapshot.toFixed(2),
-      paymentStatus: violation.payment?.status as PaymentStatus | undefined ?? null,
+      paymentStatus:
+        (violation.payments[0]?.status as PaymentStatus | undefined) ?? null,
       paymentMethod:
-        violation.payment?.paymentMethod as PaymentMethod | undefined ?? null,
+        (violation.payments[0]?.paymentMethod as PaymentMethod | undefined) ??
+        null,
     })),
   };
 }

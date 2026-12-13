@@ -10,9 +10,9 @@ des véhicules, des amendes et des paiements simulés.
 
 ![Tableau de bord SIGSIR](docs/screenshots/06-neon-dashboard.png)
 
-## État du projet — Phase 1 + Phase 2A + Phase 2B
+## État du projet — Phase 1 + Phase 2A + Phase 2B + Phase 2C
 
-La fondation et les trois premiers modules opérationnels sont implémentés :
+La fondation et les quatre modules opérationnels sont implémentés :
 
 - Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.
 - Composants shadcn/ui (Radix), icônes Lucide.
@@ -42,13 +42,28 @@ La fondation et les trois premiers modules opérationnels sont implémentés :
     avec motifs et audit transactionnel.
   - Édition limitée aux données non historiques, avec contrôle de propriété
     pour les agents.
-- Projet Neon provisionné (`neon.ts`). La Phase 2B est déployée uniquement sur
-  la branche de développement `dev-phase-2a` ; la branche `production` conserve
-  le schéma de la Phase 1.
+- **Phase 2C — Paiements simulés :**
+  - Relation 1–N entre infraction et paiements : paiements partiels, historique
+    préservé, aucun enregistrement réécrit.
+  - Registre filtrable et paginé, recherche PV/paiement/conducteur, détail
+    comptable, reçu imprimable et export PDF navigateur.
+  - Solde calculé côté serveur en `Decimal`, plafonnement au restant dû,
+    `PAID` dérivé du solde et jamais forcé par l'interface.
+  - Transaction PostgreSQL avec verrou `FOR UPDATE`, clé d'idempotence unique
+    et références `PAY-…` générées serveur.
+  - Remboursements totaux réservés aux administrateurs, avec motif et
+    enregistrement `PaymentRefund` distinct.
+  - Audit transactionnel `PAYMENT_CREATED`, `PAYMENT_REFUNDED` et transitions
+    automatiques de statut.
+  - Tableau de bord : encaissements, restant dû, paiements réussis, PV
+    partiellement payés, taux de recouvrement et derniers paiements.
+- Projet Neon provisionné (`neon.ts`). Les Phases 2A, 2B et 2C sont déployées
+  uniquement sur la branche de développement `dev-phase-2a` ; la branche
+  `production` conserve le schéma de la Phase 1.
 
-**Non inclus dans cette phase** : paiements réels ou simulés de Phase 2C,
-gestion complète des utilisateurs, rapports, journal consultable et paramètres.
-Voir [les points ouverts](#points-ouverts).
+**Non inclus dans cette phase** : paiements réels, remboursements partiels,
+gestion complète des utilisateurs, rapports avancés, journal consultable et
+paramètres. Voir [les points ouverts](#points-ouverts).
 
 ## Stack
 
@@ -119,7 +134,8 @@ npm run db:reset          # réinitialise la base de développement
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Gestion des infractions Phase 2B](docs/VIOLATIONS.md)
-- [Modèles métier, routes et opérations Phase 2A](docs/MODULES.md)
+- [Paiements simulés Phase 2C](docs/PAYMENTS.md)
+- [Modèles métier, routes et opérations Phase 2A à 2C](docs/MODULES.md)
 - [Base de données](docs/DATABASE.md)
 - [Développement, Neon et tests](docs/DEVELOPMENT.md)
 - [Variables d'environnement](.env.example)
@@ -132,12 +148,13 @@ npm run db:reset          # réinitialise la base de développement
 | Types d'infractions | `/types-infractions` | Liste, recherche, filtre actif/inactif, pagination, création, édition, activation/désactivation, suppression si aucune infraction, détail |
 | Conducteurs | `/conducteurs` | Liste, recherche nom/permis/téléphone, filtre compte, pagination, création, édition, détail, liaison de compte, véhicules, infractions et impayés |
 | Véhicules | `/vehicules` | Liste, recherche immatriculation/marque/modèle, filtres type/conducteur, pagination, création, édition, détail, conducteur et historique |
+| Paiements | `/paiements` | Registre, recherche, filtres méthode/statut/date, pagination, encaissement simulé, détail, reçu imprimable, remboursement admin |
 
 Les agents disposent d'un accès en lecture aux registres. Ils peuvent enregistrer
-des infractions et modifier leurs propres constats tant que ceux-ci sont en
-attente ou contestés. Les annulations et contestations sont réservées aux
-administrateurs. Chaque opération est contrôlée par permission serveur et
-journalisée.
+des infractions, modifier leurs propres constats tant que ceux-ci sont en
+attente ou contestés, et encaisser des paiements simulés. Les annulations,
+contestations et remboursements sont réservés aux administrateurs. Chaque
+opération est contrôlée par permission serveur et journalisée.
 
 ## Rôles
 
@@ -169,14 +186,26 @@ masqués ne constituent jamais une protection.
 - Migration initiale appliquée sur Neon `production`.
 - Branche `dev-phase-2a` créée depuis `production`, migrée avec :
   - `20261212162121_add_driver_identity_names` ;
-  - `20261213110000_add_violation_idempotency_and_status_reasons`.
+  - `20261213110000_add_violation_idempotency_and_status_reasons` ;
+  - `20261213130000_add_payment_management`.
 - Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
-  5 véhicules, 15 infractions, 8 paiements fictifs.
+  5 véhicules, 15 infractions, 8 paiements fictifs (des paiements E2E simulés
+  s'y ajoutent lors des vérifications navigateur).
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
-- `npm test` : 70 tests réussis, dont 20 tests d'intégration PostgreSQL
-  exécutés sur une base de test locale isolée et nettoyés après chaque exécution.
+- `npm test` : **97 tests réussis**, dont 35 tests d'intégration PostgreSQL
+  exécutés sur une base de test locale isolée et nettoyés après chaque
+  exécution. Les 15 scénarios paiements couvrent paiement total/partiel,
+  montants invalides, surpaiement, PV annulé/contesté, idempotence, concurrence,
+  rôles, isolation conducteur, transition `PAID`, audit et précision décimale.
+- Tests Phase 2C exécutés aussi contre la branche Neon `dev-phase-2a` :
+  35/35 tests d'intégration réussis.
+- Tests de bout en bout Phase 2C dans Chrome headless, via
+  `scripts/e2e-payment.cjs`, contre le build de production local : connexion,
+  registre, aperçu serveur du solde, paiement partiel de 5,00 € sur
+  `INF-2026-0010`, détail, reçu imprimable, PDF et registre rafraîchi.
+  Captures et PDF dans `e2e-artifacts/` (non versionné).
 - Tests de bout en bout Phase 2B dans un navigateur, contre la branche Neon
   `dev-phase-2a` :
   - saisie d'une infraction avec véhicule Seed, conducteur automatique,
@@ -203,21 +232,23 @@ masqués ne constituent jamais une protection.
 
 ## Points ouverts
 
-- **La migration Phase 2B n'est pas appliquée à la branche Neon `production`.**
+- **Aucune migration 2A/2B/2C n'est appliquée à la branche Neon `production`.**
   La branche `dev-phase-2a` est la seule branche à jour. Appliquer
-  `npm run db:migrate:deploy` sur la branche de production avant tout déploiement.
+  `npm run db:migrate:deploy` sur la branche de production après revue complète
+  de la chaîne et avant tout déploiement applicatif.
 - La branche `dev-phase-2a` expire automatiquement le **19 décembre 2026**
   (politique `neon.ts`). La recréer depuis la production si elle disparaît.
-- Les modules Amendes/Paiements, Utilisateurs, Rapports, Activités et Paramètres
-  restent des pages d'attente ou des fonctionnalités partielles.
-- Le passage à `PAID` et l'enregistrement des paiements sont réservés à la
-  Phase 2C. Aucun bouton ni service de cette phase ne permet de forcer `PAID`.
+- Les modules Utilisateurs, Rapports, Activités et Paramètres restent des pages
+  d'attente ou des fonctionnalités partielles.
+- Les remboursements sont totaux uniquement, un par paiement, et réservés aux
+  administrateurs. Aucun ajustement manuel de solde n'existe.
 - Pas de suppression d'infraction, de conducteur ou de véhicule exposée dans
   l'interface ; l'historique est ainsi préservé par conception.
 - Pas de vérification d'e-mail, de réinitialisation de mot de passe ni de MFA.
 - Pas de paiement réel, conformément au cadre du projet.
-- Aucun test automatisé de navigateur n'est versionné (vérifications manuelles
-  effectuées avec Playwright en dehors du dépôt).
+- Le scénario E2E navigateur Phase 2C est versionné (`scripts/e2e-payment.cjs`)
+  mais n'est pas branché à une CI : il exige Chrome, un build et un serveur
+  local. Les vérifications des phases antérieures restent manuelles.
 - `npm audit` signale une vulnérabilité ReDoS (`effect`, GHSA-7589-6fvf-x4pw)
   transitivement via la CLI `prisma@7.10.1`. Le correctif proposé par npm
   rétrograderait vers Prisma 6, ce qui contredirait le choix Prisma 7. La

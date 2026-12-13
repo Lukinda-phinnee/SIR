@@ -1,9 +1,10 @@
-# Modules opérationnels — Phase 2A
+# Modules opérationnels — Phases 2A à 2C
 
 Cette page décrit les registres CRUD ajoutés en Phase 2A, leurs routes,
 services, Server Actions, règles métier et procédures de vérification. Le module
 central des infractions (Phase 2B) est décrit dans
-[VIOLATIONS.md](VIOLATIONS.md).
+[VIOLATIONS.md](VIOLATIONS.md) et le module paiements (Phase 2C) dans
+[PAYMENTS.md](PAYMENTS.md).
 
 ## Principes communs
 
@@ -30,6 +31,10 @@ central des infractions (Phase 2B) est décrit dans
 | Consulter véhicules | ✓ | ✓ | |
 | Créer/modifier un véhicule | ✓ | | |
 | Consulter ses propres véhicules | | | ✓ |
+| Consulter les paiements | ✓ | ✓ | |
+| Enregistrer un paiement simulé | ✓ | ✓ | |
+| Rembourser un paiement | ✓ | | |
+| Consulter son historique de paiements | | | ✓ |
 
 ## A — Types d'infractions
 
@@ -174,6 +179,43 @@ central des infractions (Phase 2B) est décrit dans
 - `VEHICLE_CREATED`
 - `VEHICLE_UPDATED`
 
+## D — Paiements (Phase 2C)
+
+### Routes
+
+| Route | Description |
+| --- | --- |
+| `/paiements` | Registre, recherche, filtres méthode/statut/date, pagination |
+| `/paiements/nouveau` | Recherche du PV, aperçu du solde, encaissement simulé |
+| `/paiements/[id]` | Détail, ventilation comptable, audit, remboursement admin |
+| `/paiements/[id]/recu` | Reçu imprimable avec mention de démonstration |
+
+### Fichiers
+
+- Calcul : `src/features/payments/payment-balance.ts`
+- Validation : `src/features/payments/payment.validation.ts`
+- Service : `src/features/payments/payment.service.ts`
+- Actions : `src/features/payments/payment.actions.ts`
+- Formulaire : `src/features/payments/components/payment-registration-form.tsx`
+- Pages : `src/app/(dashboard)/paiements/`
+
+### Règles
+
+- Relation 1–N : paiements totaux ou partiels, historique jamais réécrit.
+- Montant `Decimal` strictement positif, plafonné au solde restant.
+- PV annulé ou contesté refusé ; `PAID` dérivé du solde, jamais forcé.
+- Références `PAY-…` / `REF-…` générées serveur, uniques en PostgreSQL.
+- Verrou `FOR UPDATE` sur l'infraction + transaction `ReadCommitted`.
+- Idempotence par clé unique côté base ; rejeu = même paiement.
+- Agent enregistreur issu de la session ; audit dans la même transaction.
+- Remboursement total, unique, réservé ADMIN, avec motif obligatoire.
+
+### Audit
+
+- `PAYMENT_CREATED`
+- `PAYMENT_REFUNDED`
+- `VIOLATION_STATUS_CHANGED` (transition automatique)
+
 ## Vérification manuelle des modules
 
 ### Catégories
@@ -207,6 +249,19 @@ central des infractions (Phase 2B) est décrit dans
 4. Vérifier la vue relationnelle depuis la fiche conducteur et la fiche véhicule.
 5. Se connecter en agent : les boutons d'écriture sont absents et les routes
    d'écriture redirigent vers `/acces-refuse`.
+
+### Paiements
+
+1. Se connecter en ADMIN ou OFFICER, ouvrir `/paiements/nouveau`.
+2. Rechercher une référence de PV valide, vérifier tarif, paiements et solde.
+3. Saisir un montant supérieur au solde : refus serveur attendu.
+4. Enregistrer un paiement partiel, vérifier le détail, le solde et l'audit.
+5. Recharger et soumettre deux fois : un seul paiement doit exister.
+6. Imprimer le reçu et vérifier la mention « paiement simulé ».
+7. En ADMIN, rembourser le paiement avec un motif, vérifier le statut et
+   l'historique.
+8. En OFFICER, l'action de remboursement doit être refusée.
+9. En DRIVER, `/paiements` doit rediriger vers `/acces-refuse`.
 
 ## Vérifications automatiques
 

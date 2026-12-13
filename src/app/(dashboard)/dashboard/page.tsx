@@ -2,17 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Banknote,
   CarFront,
   ClipboardList,
   Clock3,
+  ReceiptText,
   Tags,
+  TrendingUp,
   UsersRound,
+  Wallet,
 } from "lucide-react";
 import { PageContainer } from "@/components/shared/page-container";
 import { PageHeader } from "@/components/shared/page-header";
 import { MetricCard } from "@/components/shared/metric-card";
 import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { requirePagePermission } from "@/lib/auth/guard";
 import { logServerError } from "@/lib/db/errors";
@@ -20,6 +25,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import {
   formatCurrency,
   formatDateLong,
+  formatDateTime,
   formatNumber,
 } from "@/lib/format";
 import { getDashboardOverview } from "@/features/dashboard/dashboard.service";
@@ -28,7 +34,10 @@ import { CategoryDonut } from "@/features/dashboard/components/category-donut";
 import { FineStatusCard } from "@/features/dashboard/components/fine-status-card";
 import { RecentViolations } from "@/features/dashboard/components/recent-violations";
 import { RecentActivity } from "@/features/dashboard/components/recent-activity";
-import type { Actor } from "@/types/domain";
+import {
+  PAYMENT_METHOD_LABELS,
+  type Actor,
+} from "@/types/domain";
 
 export const metadata: Metadata = {
   title: "Tableau de bord",
@@ -139,6 +148,107 @@ export default async function DashboardPage() {
             href="/amendes"
           />
         </div>
+      </section>
+
+      <section aria-label="Recouvrement simulé">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricCard
+            label="Encaissements simulés"
+            value={formatCurrency(metrics.totalCollected)}
+            hint={`${formatNumber(metrics.successfulPayments)} paiement${metrics.successfulPayments > 1 ? "s" : ""} confirmé${metrics.successfulPayments > 1 ? "s" : ""}`}
+            icon={Banknote}
+            tone="success"
+            href="/paiements"
+          />
+          <MetricCard
+            label="Solde à recouvrer"
+            value={formatCurrency(metrics.totalOutstanding)}
+            hint={`${formatNumber(metrics.partiallyPaidViolations)} infraction${metrics.partiallyPaidViolations > 1 ? "s" : ""} partiellement réglée${metrics.partiallyPaidViolations > 1 ? "s" : ""}`}
+            icon={Wallet}
+            tone="warning"
+            href="/paiements"
+          />
+          <MetricCard
+            label="Taux de recouvrement"
+            value={`${metrics.collectionRate.toFixed(1)} %`}
+            hint="Part du montant actif déjà encaissé"
+            icon={TrendingUp}
+            href="/paiements"
+          />
+          <MetricCard
+            label="Paiements réussis"
+            value={formatNumber(metrics.successfulPayments)}
+            hint="Transactions simulées confirmées"
+            icon={ReceiptText}
+            href="/paiements"
+          />
+        </div>
+      </section>
+
+      <section
+        aria-label="Derniers paiements"
+        className="grid grid-cols-1 gap-3"
+      >
+        <article className={cardClass}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-sm font-semibold text-foreground">
+                Derniers paiements
+              </h2>
+              <p className="text-[11px] text-muted-foreground">
+                Transactions simulées les plus récentes, tous statuts confondus
+              </p>
+            </div>
+            <Button
+              asChild
+              variant="outline"
+              className="h-8 rounded-lg text-[11px]"
+            >
+              <Link href="/paiements">
+                Voir le registre
+                <ArrowRight className="ml-1 size-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+
+          {data.recentPayments.length === 0 ? (
+            <EmptyState
+              icon={ReceiptText}
+              title="Aucun paiement enregistré"
+              description="Les encaissements simulés apparaîtront ici dès qu'un paiement sera confirmé."
+              className="border-0 bg-background"
+            />
+          ) : (
+            <ul className="divide-y divide-border">
+              {data.recentPayments.map((payment) => (
+                <li
+                  key={payment.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/paiements/${payment.id}`}
+                      className="font-mono text-[11px] font-medium hover:text-primary hover:underline"
+                    >
+                      {payment.reference}
+                    </Link>
+                    <p className="text-[10px] text-muted-foreground">
+                      {payment.driverName} · PV {payment.violationReference} ·{" "}
+                      {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
+                      {formatDateTime(payment.paymentDate)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-semibold tabular-nums">
+                      {formatCurrency(payment.amount)}
+                    </span>
+                    <StatusBadge kind="payment" status={payment.status} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
       </section>
 
       <section

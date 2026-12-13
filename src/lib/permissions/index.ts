@@ -23,7 +23,8 @@ export const PERMISSIONS = {
 
   FINES_READ: "fines:read",
   PAYMENTS_READ: "payments:read",
-  PAYMENTS_MANAGE: "payments:manage",
+  PAYMENTS_CREATE: "payments:create",
+  PAYMENTS_REFUND: "payments:refund",
 
   REPORTS_READ: "reports:read",
   USERS_MANAGE: "users:manage",
@@ -56,7 +57,8 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   [PERMISSIONS.CATEGORIES_MANAGE]: "Gérer les types et tarifs",
   [PERMISSIONS.FINES_READ]: "Consulter les amendes",
   [PERMISSIONS.PAYMENTS_READ]: "Consulter les paiements",
-  [PERMISSIONS.PAYMENTS_MANAGE]: "Enregistrer et rembourser les paiements",
+  [PERMISSIONS.PAYMENTS_CREATE]: "Enregistrer un paiement",
+  [PERMISSIONS.PAYMENTS_REFUND]: "Rembourser un paiement",
   [PERMISSIONS.REPORTS_READ]: "Consulter les rapports",
   [PERMISSIONS.USERS_MANAGE]: "Gérer les utilisateurs et rôles",
   [PERMISSIONS.ACTIVITIES_READ]: "Consulter le journal d'activités",
@@ -94,6 +96,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     PERMISSIONS.CATEGORIES_READ,
     PERMISSIONS.FINES_READ,
     PERMISSIONS.PAYMENTS_READ,
+    PERMISSIONS.PAYMENTS_CREATE,
     PERMISSIONS.REPORTS_READ,
   ]),
   DRIVER: new Set<Permission>([
