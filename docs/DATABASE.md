@@ -5,12 +5,14 @@
 - SGBD : PostgreSQL 18 sur Neon.
 - Branche de développement active : `dev-phase-2a`
   (`br-restless-mountain-bh55njor`, région `aws-eu-central-1`).
-- Branche de référence : `production` — **migration Phase 2A non appliquée**.
+- Branche de référence : `production` — **migrations Phase 2A et 2B non appliquées**.
 - ORM : Prisma ORM 7.10.1, générateur `prisma-client`, adaptateur `pg`.
 - Migrations :
   1. `20261212154128_init` — schéma initial.
   2. `20261212162121_add_driver_identity_names` — prénoms/noms conducteur.
-- Les deux migrations sont appliquées sur `dev-phase-2a` et sur la base de test
+  3. `20261213110000_add_violation_idempotency_and_status_reasons` — clé
+     d'idempotence, motifs d'annulation/contestation et index agent/date.
+- Les trois migrations sont appliquées sur `dev-phase-2a` et sur la base de test
   locale isolée.
 - Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
   5 véhicules, 15 infractions, 8 paiements fictifs.
@@ -132,21 +134,39 @@ Les catégories ne sont pas supprimées si elles sont utilisées : elles peuvent
 | Champ | Type | Contraintes |
 | --- | --- | --- |
 | `id` | text | PK |
-| `referenceNumber` | text | unique, ex. `INF-2026-0001` |
+| `referenceNumber` | text | unique, générée serveur |
+| `idempotencyKey` | text | unique, nullable, UUID côté formulaire |
 | `driverId`, `vehicleId`, `categoryId`, `officerId` | text | FK `RESTRICT` |
-| `violationDate` | timestamptz(3) | date du constat |
+| `violationDate` | timestamptz(3) | date et heure du constat, UTC |
 | `location` | text | requis |
 | `description` | text | optionnel |
 | `fineAmountSnapshot` | `Decimal(12,2)` | tarif figé au moment du constat |
 | `status` | enum `ViolationStatus` | défaut `PENDING` |
+| `cancellationReason` | text | optionnel, requis par l'action d'annulation |
+| `disputeReason` | text | optionnel, requis par l'action de contestation |
 | `createdAt`, `updatedAt` | timestamptz(3) | UTC |
 
-Index : chaque FK, `violationDate`, et `(status, violationDate)` pour les
-tableaux de bord.
+Index : chaque FK, `(officerId, violationDate)`, `violationDate`, et
+`(status, violationDate)` pour les tableaux de bord et filtres. L'index unique
+`referenceNumber` et l'index unique `idempotencyKey` protègent respectivement
+l'unicité des PV et la prévention de doublons.
 
 **Invariant central** : `fineAmountSnapshot` est copié depuis la catégorie lors
 de l'enregistrement. Modifier `ViolationCategory.fineAmount` ne modifie jamais
 les infractions passées. Un test d'intégration le vérifie.
+
+### Cycle de vie des statuts
+
+| Statut | Transitions |
+| --- | --- |
+| `PENDING` | `DISPUTED`, `CANCELLED` |
+| `DISPUTED` | `PENDING`, `CANCELLED` |
+| `PAID` | aucune dans cette phase |
+| `CANCELLED` | aucune |
+
+`PAID` sera écrit par la Phase 2C dans une transaction de paiement. Aucune
+Server Action de Phase 2B ne permet de forcer ce statut. Les transitions sont
+centralisées dans `violation.service.ts` et testées.
 
 ### Payment
 
@@ -242,9 +262,9 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 - `prisma db push` n'est pas le workflow retenu.
 - `prisma.config.ts` utilise `DIRECT_URL` ou, à défaut,
   `DATABASE_URL_UNPOOLED` pour les migrations.
-- La migration Phase 2A ne doit pas être appliquée à la production sans revue ;
-  elle ajoute uniquement deux colonnes nullables et un index au modèle `Driver`.
-- Après déploiement de la Phase 2A en production, exécuter
+- La migration Phase 2B ajoute uniquement des colonnes nullables et des index,
+  sans réécriture destructive des données.
+- Après déploiement de la Phase 2B en production, exécuter
   `npm run db:migrate:deploy` sur la branche de production.
 - Le seed est idempotent (upserts) et refuse la production sans flag explicite.
 - Comptes et données fictifs uniquement.

@@ -10,7 +10,7 @@ des véhicules, des amendes et des paiements simulés.
 
 ![Tableau de bord SIGSIR](docs/screenshots/06-neon-dashboard.png)
 
-## État du projet — Phase 1 + Phase 2A
+## État du projet — Phase 1 + Phase 2A + Phase 2B
 
 La fondation et les trois premiers modules opérationnels sont implémentés :
 
@@ -31,14 +31,24 @@ La fondation et les trois premiers modules opérationnels sont implémentés :
     rattachement à un compte portail, véhicules, infractions et impayés.
   - Véhicules : registre, recherche, filtres, création/modification,
     conducteur associé et historique d'infractions.
-- Projet Neon provisionné (`neon.ts`). La Phase 2A est déployée uniquement sur
+- **Phase 2B — Gestion centralisée des infractions :**
+  - Registre filtrable et paginé avec recherche multi-critères.
+  - Formulaire de saisie en cinq sections avec recherche de véhicule,
+    conducteur automatique, tarif serveur et récapitulatif de confirmation.
+  - Références uniques générées côté serveur et clé d'idempotence.
+  - Snapshot du tarif en `Decimal`, indépendant des futures modifications de
+    catégorie.
+  - Cycle de vie contrôlé : contestation, clôture de litige et annulation
+    avec motifs et audit transactionnel.
+  - Édition limitée aux données non historiques, avec contrôle de propriété
+    pour les agents.
+- Projet Neon provisionné (`neon.ts`). La Phase 2B est déployée uniquement sur
   la branche de développement `dev-phase-2a` ; la branche `production` conserve
   le schéma de la Phase 1.
 
-**Non inclus dans cette phase** : modules Infractions, Amendes/Paiements,
-Utilisateurs, Rapports, Journal consultable et Paramètres complets, paiement
-réel, réinitialisation de mot de passe et vérification d'e-mail. Voir
-[les points ouverts](#points-ouverts).
+**Non inclus dans cette phase** : paiements réels ou simulés de Phase 2C,
+gestion complète des utilisateurs, rapports, journal consultable et paramètres.
+Voir [les points ouverts](#points-ouverts).
 
 ## Stack
 
@@ -108,6 +118,7 @@ npm run db:reset          # réinitialise la base de développement
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Gestion des infractions Phase 2B](docs/VIOLATIONS.md)
 - [Modèles métier, routes et opérations Phase 2A](docs/MODULES.md)
 - [Base de données](docs/DATABASE.md)
 - [Développement, Neon et tests](docs/DEVELOPMENT.md)
@@ -117,14 +128,16 @@ npm run db:reset          # réinitialise la base de développement
 
 | Module | Route | Opérations |
 | --- | --- | --- |
+| Infractions | `/infractions` | Registre, recherche, filtres avancés, pagination, saisie, détail, édition contrôlée, contestation, annulation, historique |
 | Types d'infractions | `/types-infractions` | Liste, recherche, filtre actif/inactif, pagination, création, édition, activation/désactivation, suppression si aucune infraction, détail |
 | Conducteurs | `/conducteurs` | Liste, recherche nom/permis/téléphone, filtre compte, pagination, création, édition, détail, liaison de compte, véhicules, infractions et impayés |
 | Véhicules | `/vehicules` | Liste, recherche immatriculation/marque/modèle, filtres type/conducteur, pagination, création, édition, détail, conducteur et historique |
 
-Les agents disposent d'un accès en lecture à ces trois registres. Les écritures
-de catégories et de véhicules, ainsi que les écritures de conducteurs, sont
-réservées aux administrateurs. Chaque opération est contrôlée par permission
-serveur et journalisée.
+Les agents disposent d'un accès en lecture aux registres. Ils peuvent enregistrer
+des infractions et modifier leurs propres constats tant que ceux-ci sont en
+attente ou contestés. Les annulations et contestations sont réservées aux
+administrateurs. Chaque opération est contrôlée par permission serveur et
+journalisée.
 
 ## Rôles
 
@@ -154,28 +167,35 @@ masqués ne constituent jamais une protection.
 - Projet Neon provisionné via `neon init` puis `neon deploy`
   (branche `production`, région `aws-eu-central-1`).
 - Migration initiale appliquée sur Neon `production`.
-- Branche `dev-phase-2a` créée depuis `production`, migrée avec la migration
-  `20261212162121_add_driver_identity_names`, puis seedée :
-  4 utilisateurs, 4 conducteurs, 5 véhicules, 15 infractions, 8 paiements.
+- Branche `dev-phase-2a` créée depuis `production`, migrée avec :
+  - `20261212162121_add_driver_identity_names` ;
+  - `20261213110000_add_violation_idempotency_and_status_reasons`.
+- Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
+  5 véhicules, 15 infractions, 8 paiements fictifs.
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
-- `npm test` : 46 tests réussis, dont 11 tests d'intégration PostgreSQL
+- `npm test` : 70 tests réussis, dont 20 tests d'intégration PostgreSQL
   exécutés sur une base de test locale isolée et nettoyés après chaque exécution.
-- Tests de bout en bout Phase 2A dans un navigateur, contre la branche Neon
-  `dev-phase-2a` : création/recherche/modification/désactivation/suppression
-  d'une catégorie, refus serveur d'un doublon, création/modification d'un
-  conducteur, liaison d'un compte portail, création/modification d'un véhicule,
-  vues relationnelles, autorisations agent et conducteur, sans erreur console.
-  Les données E2E ont été nettoyées ; la base de démonstration est revenue à
-  4 utilisateurs / 4 conducteurs / 5 véhicules / 15 infractions / 8 paiements.
+- Tests de bout en bout Phase 2B dans un navigateur, contre la branche Neon
+  `dev-phase-2a` :
+  - saisie d'une infraction avec véhicule Seed, conducteur automatique,
+    catégorie active, tarif de 135,00 € et confirmation ;
+  - référence serveur et montant snapshot ;
+  - modification par l'agent sans altérer le tarif ;
+  - recherche par référence, filtres catégorie/statut/date et pagination ;
+  - présence de l'infraction sur le tableau de bord ;
+  - contestation, clôture de litige et annulation par l'administrateur avec
+    motifs et historique ;
+  - refus d'accès du conducteur au registre.
+  - Aucune erreur console/page navigateur.
+  - Données E2E nettoyées : retour à 4 / 4 / 5 / 15 / 8.
 - `npm run build` puis `npm start` contre la branche `dev-phase-2a` : build de
-  production réussi, `/api/health` répond en HTTP 200 (`database: up`), connexion
-  administrateur et modules rendus avec les données Neon.
-- Capture de preuve : [tableau de bord Neon](docs/screenshots/06-neon-dashboard.png).
-- Nouvelles captures : [types d'infractions](docs/screenshots/07-types-infractions.png),
-  [conducteurs](docs/screenshots/08-conducteurs.png),
-  [véhicules](docs/screenshots/09-vehicules.png).
+  production réussi et routes principales en HTTP 200.
+- Captures de preuve : [registre](docs/screenshots/10-infractions.png),
+  [formulaire](docs/screenshots/11-infraction-nouvelle.png),
+  [détail](docs/screenshots/12-infraction-detail.png),
+  [tableau de bord Neon](docs/screenshots/06-neon-dashboard.png).
 - Connexion HTTP réelle, tableau de bord, espace conducteur, déconnexion,
   inscription conducteur et cloisonnement des rôles vérifiés dans un navigateur.
 - Tentative d'injection du rôle `ADMIN` à l'inscription via l'API Better Auth :
@@ -183,15 +203,17 @@ masqués ne constituent jamais une protection.
 
 ## Points ouverts
 
-- **La migration Phase 2A n'est pas appliquée à la branche Neon `production`.**
+- **La migration Phase 2B n'est pas appliquée à la branche Neon `production`.**
   La branche `dev-phase-2a` est la seule branche à jour. Appliquer
   `npm run db:migrate:deploy` sur la branche de production avant tout déploiement.
 - La branche `dev-phase-2a` expire automatiquement le **19 décembre 2026**
   (politique `neon.ts`). La recréer depuis la production si elle disparaît.
-- Les modules Infractions, Amendes/Paiements, Utilisateurs, Rapports, Activités
-  et Paramètres restent des pages d'attente ou des fonctionnalités partielles.
-- Pas de suppression de conducteur ou de véhicule exposée dans l'interface ;
-  l'historique est ainsi préservé par conception.
+- Les modules Amendes/Paiements, Utilisateurs, Rapports, Activités et Paramètres
+  restent des pages d'attente ou des fonctionnalités partielles.
+- Le passage à `PAID` et l'enregistrement des paiements sont réservés à la
+  Phase 2C. Aucun bouton ni service de cette phase ne permet de forcer `PAID`.
+- Pas de suppression d'infraction, de conducteur ou de véhicule exposée dans
+  l'interface ; l'historique est ainsi préservé par conception.
 - Pas de vérification d'e-mail, de réinitialisation de mot de passe ni de MFA.
 - Pas de paiement réel, conformément au cadre du projet.
 - Aucun test automatisé de navigateur n'est versionné (vérifications manuelles

@@ -368,9 +368,19 @@ async function main() {
         description: `Constat ${category.name.toLowerCase()} — dossier fictif de démonstration.`,
         fineAmountSnapshot: category.fineAmount,
         status: item.status,
+        idempotencyKey: `seed-idempotency-${String(index + 1).padStart(4, "0")}`,
+        cancellationReason:
+          item.status === "CANCELLED"
+            ? "Annulation de démonstration après vérification du constat."
+            : null,
+        disputeReason:
+          item.status === "DISPUTED"
+            ? "Contestation fictive du conducteur, justificatif en cours d'examen."
+            : null,
       },
       create: {
         referenceNumber: reference,
+        idempotencyKey: `seed-idempotency-${String(index + 1).padStart(4, "0")}`,
         driverId: drivers[item.driver].id,
         vehicleId: vehicles[item.vehicle].id,
         categoryId: category.id,
@@ -380,8 +390,83 @@ async function main() {
         description: `Constat ${category.name.toLowerCase()} — dossier fictif de démonstration.`,
         fineAmountSnapshot: category.fineAmount,
         status: item.status,
+        cancellationReason:
+          item.status === "CANCELLED"
+            ? "Annulation de démonstration après vérification du constat."
+            : null,
+        disputeReason:
+          item.status === "DISPUTED"
+            ? "Contestation fictive du conducteur, justificatif en cours d'examen."
+            : null,
       },
     });
+
+    await prisma.activityLog.upsert({
+      where: { id: `seed-violation-created-${index + 1}` },
+      update: {
+        userId: officers[item.officer].id,
+        action: "VIOLATION_CREATED",
+        entityType: "Violation",
+        entityId: violation.id,
+        description: `Enregistrement du procès-verbal ${reference} (${category.name}).`,
+        createdAt: new Date(violationDate.getTime() + 5 * 60 * 1000),
+      },
+      create: {
+        id: `seed-violation-created-${index + 1}`,
+        userId: officers[item.officer].id,
+        action: "VIOLATION_CREATED",
+        entityType: "Violation",
+        entityId: violation.id,
+        description: `Enregistrement du procès-verbal ${reference} (${category.name}).`,
+        createdAt: new Date(violationDate.getTime() + 5 * 60 * 1000),
+      },
+    });
+
+    if (item.status === "CANCELLED") {
+      await prisma.activityLog.upsert({
+        where: { id: `seed-violation-cancelled-${index + 1}` },
+        update: {
+          userId: admin.id,
+          action: "VIOLATION_CANCELLED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Annulation du procès-verbal ${reference}. Motif : vérification administrative de démonstration.`,
+          createdAt: new Date(violationDate.getTime() + 24 * 60 * 60 * 1000),
+        },
+        create: {
+          id: `seed-violation-cancelled-${index + 1}`,
+          userId: admin.id,
+          action: "VIOLATION_CANCELLED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Annulation du procès-verbal ${reference}. Motif : vérification administrative de démonstration.`,
+          createdAt: new Date(violationDate.getTime() + 24 * 60 * 60 * 1000),
+        },
+      });
+    }
+
+    if (item.status === "DISPUTED") {
+      await prisma.activityLog.upsert({
+        where: { id: `seed-violation-disputed-${index + 1}` },
+        update: {
+          userId: admin.id,
+          action: "VIOLATION_DISPUTED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Procès-verbal ${reference} contesté. Motif : contestation fictive en cours d'examen.`,
+          createdAt: new Date(violationDate.getTime() + 24 * 60 * 60 * 1000),
+        },
+        create: {
+          id: `seed-violation-disputed-${index + 1}`,
+          userId: admin.id,
+          action: "VIOLATION_DISPUTED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Procès-verbal ${reference} contesté. Motif : contestation fictive en cours d'examen.`,
+          createdAt: new Date(violationDate.getTime() + 24 * 60 * 60 * 1000),
+        },
+      });
+    }
 
     if (item.status === "PAID") {
       const paymentReference = `PAY-2026-${String(paymentIndex).padStart(4, "0")}`;
@@ -405,6 +490,27 @@ async function main() {
           paymentMethod: paymentMethods[paymentIndex % paymentMethods.length],
           status: "COMPLETED",
           paymentDate,
+        },
+      });
+
+      await prisma.activityLog.upsert({
+        where: { id: `seed-violation-paid-${index + 1}` },
+        update: {
+          userId: admin.id,
+          action: "VIOLATION_STATUS_CHANGED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Paiement simulé ${paymentReference} enregistré : procès-verbal ${reference} passé au statut Payée.`,
+          createdAt: paymentDate,
+        },
+        create: {
+          id: `seed-violation-paid-${index + 1}`,
+          userId: admin.id,
+          action: "VIOLATION_STATUS_CHANGED",
+          entityType: "Violation",
+          entityId: violation.id,
+          description: `Paiement simulé ${paymentReference} enregistré : procès-verbal ${reference} passé au statut Payée.`,
+          createdAt: paymentDate,
         },
       });
 

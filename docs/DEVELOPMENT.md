@@ -70,9 +70,9 @@ Avant toute migration ou opération destructive :
 neon status
 ```
 
-La Phase 2A est développée sur la branche **`dev-phase-2a`**, créée depuis
-`production` et expirant le **19 décembre 2026** selon la politique de
-`neon.ts`. La branche `production` n'a **pas** reçu la migration Phase 2A.
+La Phase 2B est développée sur la branche **`dev-phase-2a`**, créée depuis
+`production` et expirant le 19 décembre 2026 selon la politique de `neon.ts`.
+La branche `production` n'a reçu **aucune** des migrations Phase 2A/2B.
 
 Créer ou rejoindre la branche de développement :
 
@@ -80,9 +80,9 @@ Créer ou rejoindre la branche de développement :
 neon checkout dev-phase-2a --create
 ```
 
-Ne jamais exécuter de migration Phase 2A ou de seed de test sur `production`
-sans décision explicite de déploiement. Pour recréer une branche de
-développement depuis la production :
+Ne jamais exécuter de migration ou de seed de test sur `production` sans
+décision explicite de déploiement. Pour recréer une branche de développement
+depuis la production :
 
 ```bash
 neon checkout dev-phase-2a --create
@@ -110,7 +110,7 @@ neon deploy
 ```
 
 `neon deploy` applique `neon.ts`, provisionne le service Postgres et injecte les
-variables Neon dans `.env`. Pour le développement Phase 2A, se placer ensuite
+variables Neon dans `.env`. Pour le développement Phase 2A/2B, se placer ensuite
 sur la branche dédiée avant d'appliquer les migrations :
 
 ```bash
@@ -226,6 +226,8 @@ Pages utiles :
 - `/login`, `/register`
 - `/dashboard` (ADMIN/OFFICER)
 - `/types-infractions`, `/types-infractions/[id]` (CRUD catégories)
+- `/infractions`, `/infractions/[id]`, `/infractions/[id]/modifier` (registre et cycle de vie des infractions)
+- `/infractions/nouvelle` (saisie d'un procès-verbal)
 - `/conducteurs`, `/conducteurs/[id]` (registre conducteurs)
 - `/vehicules`, `/vehicules/[id]` (registre véhicules)
 - `/espace-conducteur` (DRIVER)
@@ -248,7 +250,7 @@ npm run build
 
 Les tests unitaires couvrent la matrice de permissions, le cloisonnement des
 dossiers, les schémas Zod, les règles CRUD et la pagination. La suite inclut
-46 tests, dont 11 tests d'intégration PostgreSQL.
+70 tests, dont 20 tests d'intégration PostgreSQL.
 
 ### Tests d'intégration PostgreSQL
 
@@ -293,11 +295,19 @@ Les tests d'intégration vérifient notamment :
 - la restriction de suppression d'une catégorie ou d'un conducteur utilisé ;
 - l'exclusion des catégories inactives des choix de nouvelles infractions ;
 - l'écriture d'audit dans la transaction ;
-- les refus d'autorisation pour les agents et conducteurs.
+- les refus d'autorisation pour les agents et conducteurs ;
+- l'enregistrement d'une infraction avec référence serveur et snapshot ;
+- l'idempotence et les doublons ;
+- les catégories inactives, véhicules inexistants et incohérences de relation ;
+- les transitions de statut et l'interdiction de forcer `PAID` ;
+- le rollback lorsque l'audit échoue ;
+- la modification propriétaire et administrative des infractions.
 
 Les vérifications de bout en bout des écrans et Server Actions ont été
 effectuées dans un navigateur contre la branche `dev-phase-2a` ; elles ne sont
-pas versionnées.
+pas versionnées. La Phase 2B a vérifié la saisie, l'édition, la recherche, les
+filtres, la pagination, la contestation, la clôture, l'annulation, l'historique et
+le refus d'accès conducteur.
 
 ## Vérifier l'authentification à la main
 

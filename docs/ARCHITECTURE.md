@@ -51,6 +51,7 @@ src/
     drivers/                portail conducteur + CRUD administratif conducteurs
     vehicles/               CRUD administratif véhicules
     violation-categories/   CRUD administratif catégories et tarifs
+    violations/             saisie, registre, cycle de vie et audit des infractions
   lib/
     api/                    réponses API normalisées
     auth/                   Better Auth + garde d'accès serveur
@@ -100,7 +101,9 @@ des constantes typées, utilisées par la navigation, les pages et les actions.
 | Tableau de bord                       |  ✓    |   ✓     |        |
 | Consulter les infractions             |  ✓    |   ✓     |        |
 | Enregistrer une infraction            |  ✓    |   ✓     |        |
-| Annuler / modifier une infraction     |  ✓    |         |        |
+| Modifier une infraction               |  ✓    |   ✓ (la sienne) | |
+| Annuler / contester une infraction    |  ✓    |         |        |
+| Clore une contestation                |  ✓    |         |        |
 | Consulter conducteurs / véhicules     |  ✓    |   ✓     |        |
 | Créer / modifier conducteurs          |  ✓    |         |        |
 | Créer / modifier véhicules            |  ✓    |         |        |
@@ -135,6 +138,9 @@ Principes :
   `src/features/dashboard/dashboard.service.ts`, pas dans la page.
 - Les services Phase 2A (`violation-categories`, `drivers`, `vehicles`) portent
   les règles métier, les contrôles de permission et les transactions.
+- Le service Phase 2B (`features/violations`) détient la génération de
+  références, l'idempotence, le snapshot tarifaire, les transitions de statut et
+  l'audit transactionnel.
 - Les mutations métier et leur audit utilisent
   `recordActivityInTransaction()` : si l'audit échoue, la mutation est annulée.
 
@@ -148,18 +154,21 @@ Principes :
 | Catégories             | `features/violation-categories/category.actions.ts` | Zod, ADMIN, transaction + audit |
 | Conducteurs            | `features/drivers/driver.actions.ts`            | Zod, ADMIN, liaison, audit    |
 | Véhicules              | `features/vehicles/vehicle.actions.ts`          | Zod, ADMIN, conducteur valide, audit |
+| Infractions            | `features/violations/violation.actions.ts`      | Zod, agent session, idempotence, audit transactionnel |
 
 Toutes les entrées sont validées par Zod. Le rôle n'est jamais transmis lors de
 l'inscription : le schéma Prisma applique `DRIVER` et Better Auth interdit le
-champ (`input: false`). Les actions Phase 2A vérifient l'identité, la permission
-et l'existence des relations côté serveur avant toute écriture.
+champ (`input: false`). Les actions Phase 2A/2B vérifient l'identité, la
+permission et l'existence des relations côté serveur avant toute écriture.
 
-## Modules Phase 2A
+## Modules Phase 2A et 2B
 
-Les routes et services sont détaillés dans [MODULES.md](MODULES.md).
+Les routes et services sont détaillés dans [MODULES.md](MODULES.md) et
+[VIOLATIONS.md](VIOLATIONS.md).
 
 | Module | Routes | Service |
 | --- | --- | --- |
+| Infractions | `/infractions`, `/nouvelle`, `/[id]`, `/[id]/modifier` | `features/violations/violation.service.ts` |
 | Catégories | `/types-infractions`, `/nouvelle`, `/[id]`, `/[id]/modifier` | `features/violation-categories/category.service.ts` |
 | Conducteurs | `/conducteurs`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/drivers/driver.service.ts` |
 | Véhicules | `/vehicules`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/vehicles/vehicle.service.ts` |
@@ -167,6 +176,18 @@ Les routes et services sont détaillés dans [MODULES.md](MODULES.md).
 Les listes utilisent des filtres d'URL et une pagination serveur commune
 (`src/lib/pagination.ts`). Les formulaires sont des composants client utilisant
 `useActionState` ; toute la validation et toute la persistance restent serveur.
+
+## Cycle de vie des infractions
+
+- Enregistrement initial : `PENDING`.
+- `PENDING` → `DISPUTED` ou `CANCELLED`.
+- `DISPUTED` → `PENDING` (clôture) ou `CANCELLED`.
+- `PAID` est terminal et ne peut être atteint que par le futur service de
+  paiement de la Phase 2C.
+- Aucune suppression d'infraction.
+- La référence, le tarif snapshot, le véhicule, le conducteur, la catégorie,
+  l'agent et le statut sont immuables via l'édition ordinaire.
+- L'idempotence repose sur `Violation.idempotencyKey` et une contrainte unique.
 
 ## Interface et design
 
@@ -190,7 +211,7 @@ serveur/client comme props : elles sont résolues côté client.
 - `/api/auth/[...all]` : handler Better Auth.
 - `/api/health` : vérifie `SELECT 1` et renvoie un JSON sans secret.
   Réponse d'erreur normalisée `{ error: { code, message } }`.
-- Les autres opérations de la Phase 1 passent par des Server Actions.
+- Les autres opérations passent par des Server Actions.
 
 ## Décisions notables
 
@@ -208,8 +229,9 @@ serveur/client comme props : elles sont résolues côté client.
 
 ## Évolutions prévues
 
-- Phase 2B : module Infractions, puis amendes et paiements simulés.
+- Phase 2C : enregistrement des paiements simulés, passage contrôlé à `PAID`,
+  reçus et historique de paiement.
 - Phase suivante : utilisateurs, journal consultable, rapports et paramètres.
 - Phase 3 : export PDF/CSV, notifications opérationnelles, tests de bout en bout.
-- Déploiement : appliquer d'abord la migration Phase 2A à la branche Neon de
+- Déploiement : appliquer d'abord les migrations Phase 2A/2B à la branche Neon de
   production, puis déployer sur un hébergeur Next.js compatible avec HTTPS.

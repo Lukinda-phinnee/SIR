@@ -180,6 +180,7 @@ model ViolationCategory {
 model Violation {
   id                 String          @id @default(cuid())
   referenceNumber    String          @unique
+  idempotencyKey     String?         @unique
   driverId           String
   vehicleId          String
   categoryId         String
@@ -189,6 +190,8 @@ model Violation {
   description        String?
   fineAmountSnapshot Decimal         @db.Decimal(12, 2)
   status             ViolationStatus @default(PENDING)
+  cancellationReason String?
+  disputeReason      String?
   createdAt          DateTime        @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime        @updatedAt @db.Timestamptz(3)
 
@@ -202,6 +205,7 @@ model Violation {
   @@index([vehicleId])
   @@index([categoryId])
   @@index([officerId])
+  @@index([officerId, violationDate])
   @@index([violationDate])
   @@index([status, violationDate])
 }

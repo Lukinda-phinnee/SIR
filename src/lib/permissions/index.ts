@@ -8,6 +8,7 @@ export const PERMISSIONS = {
   INFRACTIONS_CREATE: "infractions:create",
   INFRACTIONS_UPDATE: "infractions:update",
   INFRACTIONS_CANCEL: "infractions:cancel",
+  INFRACTIONS_DISPUTE: "infractions:dispute",
 
   DRIVERS_READ: "drivers:read",
   DRIVERS_CREATE: "drivers:create",
@@ -44,6 +45,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   [PERMISSIONS.INFRACTIONS_CREATE]: "Enregistrer une infraction",
   [PERMISSIONS.INFRACTIONS_UPDATE]: "Modifier une infraction",
   [PERMISSIONS.INFRACTIONS_CANCEL]: "Annuler une infraction",
+  [PERMISSIONS.INFRACTIONS_DISPUTE]: "Gérer les contestations",
   [PERMISSIONS.DRIVERS_READ]: "Consulter les conducteurs",
   [PERMISSIONS.DRIVERS_CREATE]: "Créer un conducteur",
   [PERMISSIONS.DRIVERS_UPDATE]: "Modifier un conducteur",
@@ -86,6 +88,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     PERMISSIONS.DASHBOARD_VIEW,
     PERMISSIONS.INFRACTIONS_READ,
     PERMISSIONS.INFRACTIONS_CREATE,
+    PERMISSIONS.INFRACTIONS_UPDATE,
     PERMISSIONS.DRIVERS_READ,
     PERMISSIONS.VEHICLES_READ,
     PERMISSIONS.CATEGORIES_READ,

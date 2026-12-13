@@ -12,6 +12,13 @@ const SUCCESS_LABELS: Record<string, string> = {
   compte_lie: "Le compte portail a été lié au conducteur.",
   vehicule_cree: "Le véhicule a été enregistré.",
   vehicule_modifie: "Le véhicule a été modifié.",
+  infraction_creee: "L'infraction a été enregistrée.",
+  infraction_deja_enregistree:
+    "Cette infraction était déjà enregistrée ; aucun doublon n'a été créé.",
+  infraction_modifiee: "L'infraction a été modifiée.",
+  infraction_annulee: "L'infraction a été annulée.",
+  infraction_contestee: "La contestation a été enregistrée.",
+  contestation_cloturee: "La contestation a été clôturée.",
 };
 
 export function SuccessBanner({

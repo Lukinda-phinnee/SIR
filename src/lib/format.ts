@@ -48,6 +48,18 @@ export function formatDateInput(value: DateInput): string {
   }).format(date);
 }
 
+export function formatTimeInput(value: DateInput): string {
+  const date = asDate(value);
+  if (!date) return "";
+
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: DISPLAY_TIME_ZONE,
+  }).format(date);
+}
+
 export function formatCurrency(value: NumericInput): string {
   if (value === null || value === undefined || value === "") return "—";
   const amount = typeof value === "object" ? Number(value.toString()) : Number(value);

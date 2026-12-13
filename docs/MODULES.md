@@ -1,7 +1,9 @@
 # Modules opérationnels — Phase 2A
 
-Cette page décrit les trois registres CRUD ajoutés en Phase 2A, leurs routes,
-services, Server Actions, règles métier et procédures de vérification.
+Cette page décrit les registres CRUD ajoutés en Phase 2A, leurs routes,
+services, Server Actions, règles métier et procédures de vérification. Le module
+central des infractions (Phase 2B) est décrit dans
+[VIOLATIONS.md](VIOLATIONS.md).
 
 ## Principes communs
 

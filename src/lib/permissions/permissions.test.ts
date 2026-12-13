@@ -48,6 +48,19 @@ describe("matrice de permissions", () => {
     expect(hasPermission("OFFICER", PERMISSIONS.DRIVERS_UPDATE)).toBe(false);
     expect(hasPermission("OFFICER", PERMISSIONS.VEHICLES_CREATE)).toBe(false);
     expect(hasPermission("OFFICER", PERMISSIONS.VEHICLES_UPDATE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_UPDATE)).toBe(true);
+    expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_CANCEL)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.INFRACTIONS_DISPUTE)).toBe(false);
+  });
+
+  it("accorde à l'administrateur les opérations sensibles sur les infractions", () => {
+    expect(hasPermission("ADMIN", PERMISSIONS.INFRACTIONS_UPDATE)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.INFRACTIONS_CANCEL)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.INFRACTIONS_DISPUTE)).toBe(true);
+    expect(hasPermission("DRIVER", PERMISSIONS.INFRACTIONS_CREATE)).toBe(false);
+    expect(hasPermission("DRIVER", PERMISSIONS.INFRACTIONS_UPDATE)).toBe(false);
+    expect(hasPermission("DRIVER", PERMISSIONS.INFRACTIONS_CANCEL)).toBe(false);
+    expect(hasPermission("DRIVER", PERMISSIONS.INFRACTIONS_DISPUTE)).toBe(false);
   });
 
   it("accorde à l'administrateur les écritures CRUD opérationnelles", () => {

@@ -187,18 +187,26 @@ export async function getCategoryDetails(
 
 export async function listSelectableCategories(
   actor: Actor,
-): Promise<{ id: string; name: string; fineAmount: string }[]> {
+): Promise<
+  { id: string; name: string; description: string | null; fineAmount: string }[]
+> {
   assertPermission(actor.role, PERMISSIONS.CATEGORIES_READ);
 
   const categories = await prisma.violationCategory.findMany({
     where: { isActive: true },
     orderBy: { name: "asc" },
-    select: { id: true, name: true, fineAmount: true },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      fineAmount: true,
+    },
   });
 
   return categories.map((category) => ({
     id: category.id,
     name: category.name,
+    description: category.description,
     fineAmount: category.fineAmount.toFixed(2),
   }));
 }

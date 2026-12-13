@@ -205,6 +205,64 @@ export async function getVehicleDetails(
   };
 }
 
+export type VehicleSelectionOption = {
+  id: string;
+  registrationNumber: string;
+  make: string;
+  model: string;
+  color: string;
+  vehicleType: VehicleType;
+  driver: {
+    id: string;
+    name: string;
+    driverLicenseNumber: string;
+    phone: string;
+  };
+};
+
+export async function listVehicleSelectionOptions(
+  actor: Actor,
+): Promise<VehicleSelectionOption[]> {
+  assertPermission(actor.role, PERMISSIONS.VEHICLES_READ);
+
+  const vehicles = await prisma.vehicle.findMany({
+    orderBy: { registrationNumber: "asc" },
+    select: {
+      id: true,
+      registrationNumber: true,
+      make: true,
+      model: true,
+      color: true,
+      vehicleType: true,
+      driver: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          driverLicenseNumber: true,
+          phone: true,
+          user: { select: { firstName: true, lastName: true } },
+        },
+      },
+    },
+  });
+
+  return vehicles.map((vehicle) => ({
+    id: vehicle.id,
+    registrationNumber: vehicle.registrationNumber,
+    make: vehicle.make,
+    model: vehicle.model,
+    color: vehicle.color,
+    vehicleType: vehicle.vehicleType as VehicleType,
+    driver: {
+      id: vehicle.driver.id,
+      name: resolveDriverName(vehicle.driver),
+      driverLicenseNumber: vehicle.driver.driverLicenseNumber,
+      phone: vehicle.driver.phone,
+    },
+  }));
+}
+
 async function assertRegistrationAvailable(
   registrationNumber: string,
   excludeId?: string,
