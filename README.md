@@ -10,13 +10,13 @@ des véhicules, des amendes et des paiements simulés.
 
 ![Tableau de bord SIGSIR](docs/screenshots/06-neon-dashboard.png)
 
-## État de la Phase 1
+## État du projet — Phase 1 + Phase 2A
 
-La fondation technique est implémentée et vérifiée localement :
+La fondation et les trois premiers modules opérationnels sont implémentés :
 
 - Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.
 - Composants shadcn/ui (Radix), icônes Lucide.
-- PostgreSQL / Prisma 7 avec adaptateur `pg`, schéma normalisé et migration initiale.
+- PostgreSQL / Prisma 7 avec adaptateur `pg`, schémas normalisés et migrations versionnées.
 - Authentification Better Auth : mots de passe hachés, sessions en base, cookies
   `HttpOnly`, activation/désactivation de compte.
 - Autorisations centralisées par rôle, contrôlées côté serveur.
@@ -24,13 +24,21 @@ La fondation technique est implémentée et vérifiée localement :
   sidebar repliable, fil d'Ariane, recherche, notifications, menu profil.
 - Tableau de bord alimenté exclusivement par des agrégations Prisma.
 - Espace conducteur strictement cloisonné.
-- Seed idempotent et tests unitaires + test d'intégration PostgreSQL.
-- Projet Neon provisionné (`neon.ts`), migration appliquée et seed chargé sur la
-  branche `production`.
+- **Phase 2A — CRUD réels, recherche, filtres, pagination et audit :**
+  - Types d'infractions : création, modification, activation/désactivation,
+    suppression sécurisée et consultation des infractions liées.
+  - Conducteurs : registre, recherche, filtres, création/modification,
+    rattachement à un compte portail, véhicules, infractions et impayés.
+  - Véhicules : registre, recherche, filtres, création/modification,
+    conducteur associé et historique d'infractions.
+- Projet Neon provisionné (`neon.ts`). La Phase 2A est déployée uniquement sur
+  la branche de développement `dev-phase-2a` ; la branche `production` conserve
+  le schéma de la Phase 1.
 
-**Non inclus dans cette phase** : CRUD complets des modules métier, création
-d'utilisateurs depuis l'interface, paiement réel, réinitialisation de mot de passe
-et vérification d'e-mail. Voir [les points ouverts](#points-ouverts).
+**Non inclus dans cette phase** : modules Infractions, Amendes/Paiements,
+Utilisateurs, Rapports, Journal consultable et Paramètres complets, paiement
+réel, réinitialisation de mot de passe et vérification d'e-mail. Voir
+[les points ouverts](#points-ouverts).
 
 ## Stack
 
@@ -39,7 +47,7 @@ et vérification d'e-mail. Voir [les points ouverts](#points-ouverts).
 | Next.js         | 16.5.1 (App Router)   |
 | React           | 19.3.1                |
 | TypeScript      | 5.9.3, `strict: true` |
-| PostgreSQL      | Neon PostgreSQL 18, branche `production` |
+| PostgreSQL      | Neon PostgreSQL 18 — dev `dev-phase-2a`, prod `production` |
 | Prisma          | 7.10.1                |
 | Better Auth     | 1.7.30                |
 | Tailwind CSS    | 4.3.3                 |
@@ -100,9 +108,23 @@ npm run db:reset          # réinitialise la base de développement
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Modèles métier, routes et opérations Phase 2A](docs/MODULES.md)
 - [Base de données](docs/DATABASE.md)
 - [Développement, Neon et tests](docs/DEVELOPMENT.md)
 - [Variables d'environnement](.env.example)
+
+## Modules opérationnels
+
+| Module | Route | Opérations |
+| --- | --- | --- |
+| Types d'infractions | `/types-infractions` | Liste, recherche, filtre actif/inactif, pagination, création, édition, activation/désactivation, suppression si aucune infraction, détail |
+| Conducteurs | `/conducteurs` | Liste, recherche nom/permis/téléphone, filtre compte, pagination, création, édition, détail, liaison de compte, véhicules, infractions et impayés |
+| Véhicules | `/vehicules` | Liste, recherche immatriculation/marque/modèle, filtres type/conducteur, pagination, création, édition, détail, conducteur et historique |
+
+Les agents disposent d'un accès en lecture à ces trois registres. Les écritures
+de catégories et de véhicules, ainsi que les écritures de conducteurs, sont
+réservées aux administrateurs. Chaque opération est contrôlée par permission
+serveur et journalisée.
 
 ## Rôles
 
@@ -131,20 +153,29 @@ masqués ne constituent jamais une protection.
   sur PostgreSQL 18.6 local.
 - Projet Neon provisionné via `neon init` puis `neon deploy`
   (branche `production`, région `aws-eu-central-1`).
-- Migration initiale appliquée sur Neon avec la connexion directe ;
-  seed Neon exécuté : 4 utilisateurs, 4 conducteurs, 5 véhicules, 15 infractions,
-  8 paiements.
+- Migration initiale appliquée sur Neon `production`.
+- Branche `dev-phase-2a` créée depuis `production`, migrée avec la migration
+  `20261212162121_add_driver_identity_names`, puis seedée :
+  4 utilisateurs, 4 conducteurs, 5 véhicules, 15 infractions, 8 paiements.
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
-- `npm test` : 22 tests réussis, dont 3 tests d'intégration exécutés contre la
-  connexion directe Neon (instantané de tarif, unicité du permis, restriction de
-  suppression), avec nettoyage des enregistrements de test.
-- `npm run build` puis `npm start` contre Neon : build de production réussi,
-  `/api/health` répond en HTTP 200 (`database: up`), connexion administrateur et
-  tableau de bord rendus avec les agrégations Neon (15 infractions, 5 amendes en
-  attente, 330,00 € à recouvrer), sans erreur console navigateur.
+- `npm test` : 46 tests réussis, dont 11 tests d'intégration PostgreSQL
+  exécutés sur une base de test locale isolée et nettoyés après chaque exécution.
+- Tests de bout en bout Phase 2A dans un navigateur, contre la branche Neon
+  `dev-phase-2a` : création/recherche/modification/désactivation/suppression
+  d'une catégorie, refus serveur d'un doublon, création/modification d'un
+  conducteur, liaison d'un compte portail, création/modification d'un véhicule,
+  vues relationnelles, autorisations agent et conducteur, sans erreur console.
+  Les données E2E ont été nettoyées ; la base de démonstration est revenue à
+  4 utilisateurs / 4 conducteurs / 5 véhicules / 15 infractions / 8 paiements.
+- `npm run build` puis `npm start` contre la branche `dev-phase-2a` : build de
+  production réussi, `/api/health` répond en HTTP 200 (`database: up`), connexion
+  administrateur et modules rendus avec les données Neon.
 - Capture de preuve : [tableau de bord Neon](docs/screenshots/06-neon-dashboard.png).
+- Nouvelles captures : [types d'infractions](docs/screenshots/07-types-infractions.png),
+  [conducteurs](docs/screenshots/08-conducteurs.png),
+  [véhicules](docs/screenshots/09-vehicules.png).
 - Connexion HTTP réelle, tableau de bord, espace conducteur, déconnexion,
   inscription conducteur et cloisonnement des rôles vérifiés dans un navigateur.
 - Tentative d'injection du rôle `ADMIN` à l'inscription via l'API Better Auth :
@@ -152,11 +183,15 @@ masqués ne constituent jamais une protection.
 
 ## Points ouverts
 
-- Les données de démonstration sont présentes sur la branche Neon `production`
-  (projet éducatif fictif). Ne pas les considérer comme des données réelles.
-- Les modules Infractions, Conducteurs, Véhicules, Amendes, Utilisateurs,
-  Rapports, Activités et Paramètres affichent une page d'attente honnête : aucun
-  faux CRUD ni résultat simulé.
+- **La migration Phase 2A n'est pas appliquée à la branche Neon `production`.**
+  La branche `dev-phase-2a` est la seule branche à jour. Appliquer
+  `npm run db:migrate:deploy` sur la branche de production avant tout déploiement.
+- La branche `dev-phase-2a` expire automatiquement le **19 décembre 2026**
+  (politique `neon.ts`). La recréer depuis la production si elle disparaît.
+- Les modules Infractions, Amendes/Paiements, Utilisateurs, Rapports, Activités
+  et Paramètres restent des pages d'attente ou des fonctionnalités partielles.
+- Pas de suppression de conducteur ou de véhicule exposée dans l'interface ;
+  l'historique est ainsi préservé par conception.
 - Pas de vérification d'e-mail, de réinitialisation de mot de passe ni de MFA.
 - Pas de paiement réel, conformément au cadre du projet.
 - Aucun test automatisé de navigateur n'est versionné (vérifications manuelles

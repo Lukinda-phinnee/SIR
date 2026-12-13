@@ -181,6 +181,8 @@ async function main() {
         where: { driverLicenseNumber: driver.license },
         update: {
           userId: driver.userId,
+          firstName: driver.firstName,
+          lastName: driver.lastName,
           phone: driver.phone,
           address: driver.address,
           dateOfBirth: new Date(`${driver.birth}T00:00:00.000Z`),
@@ -189,6 +191,8 @@ async function main() {
           id: driver.id,
           driverLicenseNumber: driver.license,
           userId: driver.userId,
+          firstName: driver.firstName,
+          lastName: driver.lastName,
           phone: driver.phone,
           address: driver.address,
           dateOfBirth: new Date(`${driver.birth}T00:00:00.000Z`),

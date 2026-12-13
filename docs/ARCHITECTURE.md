@@ -48,13 +48,19 @@ src/
   features/
     auth/                   formulaires et Server Actions
     dashboard/              service d'agrégation et graphiques
-    drivers/                service du portail conducteur
+    drivers/                portail conducteur + CRUD administratif conducteurs
+    vehicles/               CRUD administratif véhicules
+    violation-categories/   CRUD administratif catégories et tarifs
   lib/
     api/                    réponses API normalisées
     auth/                   Better Auth + garde d'accès serveur
     db/                     singleton Prisma et erreurs sûres
     permissions/            matrice de rôles centralisée
     validations/            schémas Zod
+    action-errors.ts        traduction des erreurs en états de formulaire
+    action-state.ts         type partagé des formulaires serveur
+    audit.ts                audit best-effort et transactionnel
+    pagination.ts           pagination et conservation des filtres
     format.ts               formats français (dates, euros)
     env.ts                  validation des secrets serveur
   types/
@@ -96,6 +102,10 @@ des constantes typées, utilisées par la navigation, les pages et les actions.
 | Enregistrer une infraction            |  ✓    |   ✓     |        |
 | Annuler / modifier une infraction     |  ✓    |         |        |
 | Consulter conducteurs / véhicules     |  ✓    |   ✓     |        |
+| Créer / modifier conducteurs          |  ✓    |         |        |
+| Créer / modifier véhicules            |  ✓    |         |        |
+| Gérer catégories et tarifs            |  ✓    |         |        |
+| Lire catégories                       |  ✓    |   ✓     |        |
 | Consulter les amendes / paiements     |  ✓    |   ✓     |        |
 | Rapports                              |  ✓    |   ✓     |        |
 | Utilisateurs, journal, paramètres     |  ✓    |         |        |
@@ -123,6 +133,10 @@ Principes :
   `src/lib/db/errors.ts`.
 - Les agrégations du tableau de bord sont dans
   `src/features/dashboard/dashboard.service.ts`, pas dans la page.
+- Les services Phase 2A (`violation-categories`, `drivers`, `vehicles`) portent
+  les règles métier, les contrôles de permission et les transactions.
+- Les mutations métier et leur audit utilisent
+  `recordActivityInTransaction()` : si l'audit échoue, la mutation est annulée.
 
 ## Server Actions et validation
 
@@ -131,10 +145,28 @@ Principes :
 | Connexion              | `features/auth/actions/login.ts`                | Zod, compte actif, Better Auth |
 | Inscription conducteur | `features/auth/actions/register.ts`             | Zod, doublons, compensation   |
 | Déconnexion            | `features/auth/actions/logout.ts`               | Session, audit                |
+| Catégories             | `features/violation-categories/category.actions.ts` | Zod, ADMIN, transaction + audit |
+| Conducteurs            | `features/drivers/driver.actions.ts`            | Zod, ADMIN, liaison, audit    |
+| Véhicules              | `features/vehicles/vehicle.actions.ts`          | Zod, ADMIN, conducteur valide, audit |
 
 Toutes les entrées sont validées par Zod. Le rôle n'est jamais transmis lors de
 l'inscription : le schéma Prisma applique `DRIVER` et Better Auth interdit le
-champ (`input: false`).
+champ (`input: false`). Les actions Phase 2A vérifient l'identité, la permission
+et l'existence des relations côté serveur avant toute écriture.
+
+## Modules Phase 2A
+
+Les routes et services sont détaillés dans [MODULES.md](MODULES.md).
+
+| Module | Routes | Service |
+| --- | --- | --- |
+| Catégories | `/types-infractions`, `/nouvelle`, `/[id]`, `/[id]/modifier` | `features/violation-categories/category.service.ts` |
+| Conducteurs | `/conducteurs`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/drivers/driver.service.ts` |
+| Véhicules | `/vehicules`, `/nouveau`, `/[id]`, `/[id]/modifier` | `features/vehicles/vehicle.service.ts` |
+
+Les listes utilisent des filtres d'URL et une pagination serveur commune
+(`src/lib/pagination.ts`). Les formulaires sont des composants client utilisant
+`useActionState` ; toute la validation et toute la persistance restent serveur.
 
 ## Interface et design
 
@@ -176,8 +208,8 @@ serveur/client comme props : elles sont résolues côté client.
 
 ## Évolutions prévues
 
-- Phase 2 : CRUD infractions, conducteurs, véhicules, catégories, amendes,
-  paiements simulés, utilisateurs, journal et rapports.
+- Phase 2B : module Infractions, puis amendes et paiements simulés.
+- Phase suivante : utilisateurs, journal consultable, rapports et paramètres.
 - Phase 3 : export PDF/CSV, notifications opérationnelles, tests de bout en bout.
-- Déploiement : Neon + hébergeur Next.js compatible, secrets injectés par
-  l'environnement.
+- Déploiement : appliquer d'abord la migration Phase 2A à la branche Neon de
+  production, puis déployer sur un hébergeur Next.js compatible avec HTTPS.

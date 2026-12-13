@@ -128,6 +128,8 @@ model Verification {
 model Driver {
   id                  String    @id @default(cuid())
   userId              String?   @unique
+  firstName           String?
+  lastName            String?
   driverLicenseNumber String    @unique
   phone               String
   address             String?
@@ -140,6 +142,7 @@ model Driver {
   violations Violation[]
 
   @@index([userId])
+  @@index([lastName, firstName])
 }
 
 model Vehicle {

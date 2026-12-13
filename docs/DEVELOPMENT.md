@@ -62,6 +62,37 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 `.env` est ignoré par Git. Ne jamais exposer ces variables avec un préfixe
 `NEXT_PUBLIC_`.
 
+## Sécurité des branches Neon
+
+Avant toute migration ou opération destructive :
+
+```bash
+neon status
+```
+
+La Phase 2A est développée sur la branche **`dev-phase-2a`**, créée depuis
+`production` et expirant le **19 décembre 2026** selon la politique de
+`neon.ts`. La branche `production` n'a **pas** reçu la migration Phase 2A.
+
+Créer ou rejoindre la branche de développement :
+
+```bash
+neon checkout dev-phase-2a --create
+```
+
+Ne jamais exécuter de migration Phase 2A ou de seed de test sur `production`
+sans décision explicite de déploiement. Pour recréer une branche de
+développement depuis la production :
+
+```bash
+neon checkout dev-phase-2a --create
+```
+
+`.neon` est ignoré par Git. Attention : Next.js charge automatiquement
+`.env.production.local` en production ; ne pas y stocker une sauvegarde
+d'environnement. Utiliser un nom non reconnu, par exemple
+`.env.production.bak`.
+
 ## Configurer Neon
 
 Le projet est déjà lié à un projet Neon par `.neon` (ignoré par Git) et déclare
@@ -79,10 +110,11 @@ neon deploy
 ```
 
 `neon deploy` applique `neon.ts`, provisionne le service Postgres et injecte les
-variables Neon dans `.env`. Vérifier ensuite :
+variables Neon dans `.env`. Pour le développement Phase 2A, se placer ensuite
+sur la branche dédiée avant d'appliquer les migrations :
 
 ```bash
-neon status
+neon checkout dev-phase-2a
 npm run db:migrate:deploy
 npm run db:seed          # développement/démonstration uniquement
 ```
@@ -99,10 +131,12 @@ En production (`NODE_ENV=production`), Better Auth émet un cookie
 `__Secure-sigsir.session_token` avec les attributs `HttpOnly`, `Secure` et
 `SameSite=Lax`. L'application doit donc être servie en HTTPS.
 
-Si la première connexion Prisma retourne `P1001` après une période de
-suspension du compute Neon, relancer la commande : le réveil du compute peut
-dépasser le délai de connexion initial. `neon postgres computes list` permet de
-vérifier que le compute est `active`.
+Si la première connexion Prisma retourne `P1001`, `Authentication timed out` ou
+une erreur de transaction après une période de suspension du compute Neon,
+relancer la commande : le réveil du compute peut dépasser le délai de connexion
+initial. `neon postgres computes list` permet de vérifier que le compute est
+`active`. Les tests automatisés utilisent une base locale isolée pour ne pas
+dépendre de cette latence réseau.
 
 ## Base locale (optionnelle, pour développement)
 
@@ -191,10 +225,16 @@ Pages utiles :
 
 - `/login`, `/register`
 - `/dashboard` (ADMIN/OFFICER)
+- `/types-infractions`, `/types-infractions/[id]` (CRUD catégories)
+- `/conducteurs`, `/conducteurs/[id]` (registre conducteurs)
+- `/vehicules`, `/vehicules/[id]` (registre véhicules)
 - `/espace-conducteur` (DRIVER)
 - `/profil`
 - `/api/health`
 - `/acces-refuse`
+
+Le détail des opérations et des scénarios de test se trouve dans
+[MODULES.md](MODULES.md).
 
 ## Qualité et tests
 
@@ -207,11 +247,14 @@ npm run build
 ```
 
 Les tests unitaires couvrent la matrice de permissions, le cloisonnement des
-dossiers, les schémas Zod et le formatage français.
+dossiers, les schémas Zod, les règles CRUD et la pagination. La suite inclut
+46 tests, dont 11 tests d'intégration PostgreSQL.
 
 ### Tests d'intégration PostgreSQL
 
-Ils sont ignorés si `TEST_DATABASE_URL` n'est pas défini. Pour les activer :
+Ils sont ignorés si `TEST_DATABASE_URL` n'est pas défini. La suite local utilise
+une base PostgreSQL isolée, jamais la branche de production ni les données de
+démonstration Neon.
 
 ```bash
 createdb sigsir_test
@@ -223,7 +266,7 @@ Puis, dans `.env` :
 TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:5432/sigsir_test"
 ```
 
-Appliquer la migration à cette base de test (la CLI utilise `DIRECT_URL` ou, à
+Appliquer les migrations à cette base de test (la CLI utilise `DIRECT_URL` ou, à
 défaut, `DATABASE_URL_UNPOOLED`) :
 
 ```bash
@@ -241,9 +284,20 @@ Relancer :
 npm test
 ```
 
-Les tests vérifient notamment l'immutabilité de `fineAmountSnapshot`, l'unicité
-du permis et la restriction de suppression d'un conducteur lié à une
-infraction. Ils ne touchent jamais la base de développement.
+Les tests d'intégration vérifient notamment :
+
+- l'immutabilité de `fineAmountSnapshot` ;
+- l'unicité des catégories, permis et immatriculations ;
+- la liaison conducteur-compte et le refus de doubles liaisons ;
+- la validation d'un conducteur référencé par un véhicule ;
+- la restriction de suppression d'une catégorie ou d'un conducteur utilisé ;
+- l'exclusion des catégories inactives des choix de nouvelles infractions ;
+- l'écriture d'audit dans la transaction ;
+- les refus d'autorisation pour les agents et conducteurs.
+
+Les vérifications de bout en bout des écrans et Server Actions ont été
+effectuées dans un navigateur contre la branche `dev-phase-2a` ; elles ne sont
+pas versionnées.
 
 ## Vérifier l'authentification à la main
 

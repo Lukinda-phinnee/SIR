@@ -54,6 +54,28 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(message = "Cette valeur est déjà utilisée.") {
+    super(message, {
+      code: "CONFLICT",
+      statusCode: 409,
+      safeMessage: message,
+    });
+    this.name = "ConflictError";
+  }
+}
+
+export class BusinessRuleError extends AppError {
+  constructor(message: string) {
+    super(message, {
+      code: "BUSINESS_RULE",
+      statusCode: 422,
+      safeMessage: message,
+    });
+    this.name = "BusinessRuleError";
+  }
+}
+
 export class DatabaseUnavailableError extends AppError {
   constructor(
     message = "La base de données est temporairement indisponible. Réessayez plus tard.",

@@ -43,6 +43,19 @@ describe("matrice de permissions", () => {
     expect(hasPermission("OFFICER", PERMISSIONS.USERS_MANAGE)).toBe(false);
     expect(hasPermission("OFFICER", PERMISSIONS.SETTINGS_MANAGE)).toBe(false);
     expect(hasPermission("OFFICER", PERMISSIONS.ACTIVITIES_READ)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.CATEGORIES_MANAGE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.DRIVERS_CREATE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.DRIVERS_UPDATE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.VEHICLES_CREATE)).toBe(false);
+    expect(hasPermission("OFFICER", PERMISSIONS.VEHICLES_UPDATE)).toBe(false);
+  });
+
+  it("accorde à l'administrateur les écritures CRUD opérationnelles", () => {
+    expect(hasPermission("ADMIN", PERMISSIONS.CATEGORIES_MANAGE)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.DRIVERS_CREATE)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.DRIVERS_UPDATE)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.VEHICLES_CREATE)).toBe(true);
+    expect(hasPermission("ADMIN", PERMISSIONS.VEHICLES_UPDATE)).toBe(true);
   });
 
   it("limite le conducteur à son propre périmètre", () => {

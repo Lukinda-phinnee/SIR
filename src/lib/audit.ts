@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 
 type ActivityInput = {
   userId: string | null;
@@ -26,4 +27,23 @@ export async function recordActivity(input: ActivityInput): Promise<void> {
   } catch (error) {
     console.error("[SIGSIR] Échec d'écriture du journal d'activité", error);
   }
+}
+
+/**
+ * Écriture transactionnelle : l'action métier et sa trace d'audit réussissent
+ * ou échouent ensemble.
+ */
+export async function recordActivityInTransaction(
+  tx: Prisma.TransactionClient,
+  input: ActivityInput,
+): Promise<void> {
+  await tx.activityLog.create({
+    data: {
+      userId: input.userId,
+      action: input.action,
+      entityType: input.entityType,
+      entityId: input.entityId ?? null,
+      description: input.description,
+    },
+  });
 }

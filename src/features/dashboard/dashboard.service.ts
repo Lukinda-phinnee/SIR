@@ -137,6 +137,8 @@ export async function getDashboardOverview(
         vehicle: { select: { registrationNumber: true } },
         driver: {
           select: {
+            firstName: true,
+            lastName: true,
             driverLicenseNumber: true,
             user: { select: { firstName: true, lastName: true } },
           },
@@ -270,7 +272,9 @@ export async function getDashboardOverview(
       fineAmount: violation.fineAmountSnapshot.toFixed(2),
       driverName: violation.driver.user
         ? `${violation.driver.user.firstName} ${violation.driver.user.lastName}`
-        : `Permis ${violation.driver.driverLicenseNumber}`,
+        : violation.driver.firstName || violation.driver.lastName
+          ? `${violation.driver.firstName ?? ""} ${violation.driver.lastName ?? ""}`.trim()
+          : `Permis ${violation.driver.driverLicenseNumber}`,
     })),
     recentActivity: recentActivity.map((activity) => ({
       id: activity.id,

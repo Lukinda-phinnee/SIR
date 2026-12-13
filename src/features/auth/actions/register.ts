@@ -83,6 +83,8 @@ export async function registerAction(
     await prisma.driver.create({
       data: {
         userId: result.user.id,
+        firstName: values.firstName,
+        lastName: values.lastName,
         driverLicenseNumber: values.driverLicenseNumber,
         phone: values.phone,
         address: values.address || null,

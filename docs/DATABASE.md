@@ -2,14 +2,18 @@
 
 ## Statut
 
-- SGBD : PostgreSQL 18 sur Neon, branche `production`
-  (`wild-darkness-65380600`, région `aws-eu-central-1`).
+- SGBD : PostgreSQL 18 sur Neon.
+- Branche de développement active : `dev-phase-2a`
+  (`br-restless-mountain-bh55njor`, région `aws-eu-central-1`).
+- Branche de référence : `production` — **migration Phase 2A non appliquée**.
 - ORM : Prisma ORM 7.10.1, générateur `prisma-client`, adaptateur `pg`.
-- Migration initiale : `prisma/migrations/20261212154128_init/migration.sql`.
-- Appliquée sur Neon avec la connexion directe.
-- Seed exécuté sur Neon : 4 utilisateurs, 4 conducteurs, 5 véhicules,
-  15 infractions, 8 paiements fictifs.
-- Également vérifiée sur PostgreSQL 18.6 local.
+- Migrations :
+  1. `20261212154128_init` — schéma initial.
+  2. `20261212162121_add_driver_identity_names` — prénoms/noms conducteur.
+- Les deux migrations sont appliquées sur `dev-phase-2a` et sur la base de test
+  locale isolée.
+- Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
+  5 véhicules, 15 infractions, 8 paiements fictifs.
 
 Le schéma est validé par `npx prisma validate` et le client est généré dans
 `src/generated/prisma` (répertoire ignoré par Git).
@@ -79,6 +83,8 @@ Dossier conducteur, éventuellement rattaché à un compte portail.
 | --- | --- | --- |
 | `id` | text | PK |
 | `userId` | text | unique, FK `User`, `ON DELETE SET NULL` |
+| `firstName` | text | optionnel — utilisé sans compte ou pour la recherche |
+| `lastName` | text | optionnel — utilisé sans compte ou pour la recherche |
 | `driverLicenseNumber` | text | unique |
 | `phone` | text | requis |
 | `address` | text | optionnel |
@@ -87,6 +93,12 @@ Dossier conducteur, éventuellement rattaché à un compte portail.
 
 Un conducteur peut exister sans compte (créé par un agent). Un compte ne peut
 être relié qu'à un seul dossier conducteur.
+
+Les noms sont affichés depuis le compte lié lorsqu'il existe ; sinon depuis
+`Driver.firstName` et `Driver.lastName`. Les deux champs sont nullables pour
+préserver les dossiers historiques créés avant la migration Phase 2A. Le seed
+les renseigne pour les données de démonstration. Index : `(lastName, firstName)`
+et `userId`.
 
 ### Vehicle
 
@@ -169,6 +181,9 @@ Index : `userId`, `createdAt`, `(entityType, entityId)`. L'absence de FK sur
 `entityId` est volontaire : une trace d'audit doit survivre à la suppression de
 l'objet concerné.
 
+Les actions des modules Phase 2A écrivent l'audit dans la même transaction que
+la mutation métier. Si l'écriture d'audit échoue, la mutation est annulée.
+
 ## Tables Better Auth
 
 - `Session` : `token` unique, `expiresAt`, adresses IP/user-agent, FK utilisateur
@@ -227,5 +242,9 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 - `prisma db push` n'est pas le workflow retenu.
 - `prisma.config.ts` utilise `DIRECT_URL` ou, à défaut,
   `DATABASE_URL_UNPOOLED` pour les migrations.
+- La migration Phase 2A ne doit pas être appliquée à la production sans revue ;
+  elle ajoute uniquement deux colonnes nullables et un index au modèle `Driver`.
+- Après déploiement de la Phase 2A en production, exécuter
+  `npm run db:migrate:deploy` sur la branche de production.
 - Le seed est idempotent (upserts) et refuse la production sans flag explicite.
 - Comptes et données fictifs uniquement.
