@@ -241,5 +241,6 @@ serveur/client comme props : elles sont résolues côté client.
   administrateur, tableau de bord et tests de concurrence.
 - Phase suivante : utilisateurs, journal consultable, rapports et paramètres.
 - Phase 3 : export PDF/CSV, notifications opérationnelles, extension des tests E2E.
-- Déploiement : la production n'a reçu aucune migration 2A/2B/2C. Appliquer toute
-  la chaîne après revue, puis déployer sur un hébergeur Next.js compatible HTTPS.
+- Déploiement : la branche Neon `production` est la base de développement du
+  projet (aucune donnée réelle) et a reçu toute la chaîne 2A/2B/2C. Aucun
+  environnement de production réel n'est déployé à ce stade.

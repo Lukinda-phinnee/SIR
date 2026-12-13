@@ -3,19 +3,25 @@
 ## Statut
 
 - SGBD : PostgreSQL 18 sur Neon.
-- Branche de développement active : `dev-phase-2a`
-  (`br-restless-mountain-bh55njor`, région `aws-eu-central-1`).
-- Branche de référence : `production` — **migrations Phase 2A et 2B non appliquées**.
+- Base de développement active : branche Neon nommée `production`
+  (`br-restless-rice-bht1iw9j`, région `aws-eu-central-1`). Ce nom est
+  historique : la branche ne contient aucune donnée réelle et sert uniquement
+  au développement de SIGSIR.
+- Branche secondaire : `dev-phase-2a`
+  (`br-restless-mountain-bh55njor`), utilisée pour les campagnes E2E.
 - ORM : Prisma ORM 7.10.1, générateur `prisma-client`, adaptateur `pg`.
 - Migrations :
   1. `20261212154128_init` — schéma initial.
   2. `20261212162121_add_driver_identity_names` — prénoms/noms conducteur.
   3. `20261213110000_add_violation_idempotency_and_status_reasons` — clé
      d'idempotence, motifs d'annulation/contestation et index agent/date.
-- Les trois migrations sont appliquées sur `dev-phase-2a` et sur la base de test
-  locale isolée.
-- Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
-  5 véhicules, 15 infractions, 8 paiements fictifs.
+  4. `20261213130000_add_payment_management` — paiements multiples,
+     remboursements, idempotence et agent enregistreur.
+- Les quatre migrations sont appliquées sur `production`, `dev-phase-2a` et sur
+  la base de test locale isolée.
+- Seed exécuté sur `production` : 4 utilisateurs, 4 conducteurs, 5 véhicules,
+  15 infractions, 8 paiements fictifs. `dev-phase-2a` contient 12 paiements
+  après les vérifications navigateur.
 
 Le schéma est validé par `npx prisma validate` et le client est généré dans
 `src/generated/prisma` (répertoire ignoré par Git).
@@ -270,8 +276,8 @@ d'infraction ou de paiement.
 ## Index et performances
 
 Le tableau de bord agrège par statut, catégorie et période. Les index couvrent
-les FK, les statuts, les dates et les recherches uniques. Pour un volume de
-production, prévoir :
+les FK, les statuts, les dates et les recherches uniques. Pour un volume réel
+de plusieurs millions de lignes, prévoir :
 
 - index partiels sur les infractions `PENDING` ;
 - index de recherche trigram sur plaques/références ;
@@ -282,8 +288,9 @@ volume d'un prototype éducatif, pas à des millions de lignes.
 
 ## Migration et seed
 
-- Workflow normal : `npm run db:migrate` en développement,
-  `npm run db:migrate:deploy` sur Neon/production.
+- Workflow normal : `npm run db:migrate` en développement local,
+  `npm run db:migrate:deploy` sur la branche Neon de développement
+  (`production`).
 - `prisma db push` n'est pas le workflow retenu.
 - `prisma.config.ts` utilise `DIRECT_URL` ou, à défaut,
   `DATABASE_URL_UNPOOLED` pour les migrations.
@@ -292,9 +299,9 @@ volume d'un prototype éducatif, pas à des millions de lignes.
     colonnes `recordedById`, `notes`, `idempotencyKey`, `updatedAt`, table
     `PaymentRefund`, index et contraintes uniques. Les lignes existantes sont
     backfillées (`recordedById = Violation.officerId`) avant le NOT NULL.
-- La migration Phase 2C a été appliquée à la branche Neon de développement et
-  à la base locale d'intégration. La production n'a reçu ni 2A, ni 2B, ni 2C.
-- Après revue de toute la chaîne, exécuter `npm run db:migrate:deploy` sur la
-  branche de production avant tout déploiement applicatif.
-- Le seed est idempotent (upserts) et refuse la production sans flag explicite.
+- La chaîne 2A/2B/2C a été appliquée à la branche Neon de développement
+  nommée `production`, à `dev-phase-2a` et à la base locale d'intégration.
+  Aucun environnement de production réel n'existe pour ce projet éducatif.
+- Le seed est idempotent (upserts) et refuse de s'exécuter lorsque
+  `NODE_ENV=production`, sauf flag explicite.
 - Comptes et données fictifs uniquement.

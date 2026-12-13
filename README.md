@@ -57,9 +57,10 @@ La fondation et les quatre modules opérationnels sont implémentés :
     automatiques de statut.
   - Tableau de bord : encaissements, restant dû, paiements réussis, PV
     partiellement payés, taux de recouvrement et derniers paiements.
-- Projet Neon provisionné (`neon.ts`). Les Phases 2A, 2B et 2C sont déployées
-  uniquement sur la branche de développement `dev-phase-2a` ; la branche
-  `production` conserve le schéma de la Phase 1.
+- Projet Neon provisionné (`neon.ts`). Les Phases 2A, 2B et 2C sont appliquées
+  sur la base de développement du projet, la branche Neon nommée `production`.
+  Ce nom est historique : cette branche ne contient aucune donnée réelle et sert
+  uniquement au développement de SIGSIR.
 
 **Non inclus dans cette phase** : paiements réels, remboursements partiels,
 gestion complète des utilisateurs, rapports avancés, journal consultable et
@@ -72,7 +73,7 @@ paramètres. Voir [les points ouverts](#points-ouverts).
 | Next.js         | 16.5.1 (App Router)   |
 | React           | 19.3.1                |
 | TypeScript      | 5.9.3, `strict: true` |
-| PostgreSQL      | Neon PostgreSQL 18 — dev `dev-phase-2a`, prod `production` |
+| PostgreSQL      | Neon PostgreSQL 18 — branche de développement `production` |
 | Prisma          | 7.10.1                |
 | Better Auth     | 1.7.30                |
 | Tailwind CSS    | 4.3.3                 |
@@ -182,15 +183,18 @@ masqués ne constituent jamais une protection.
 - `npx prisma validate`, `npx prisma migrate dev` et `npx prisma db seed` exécutés
   sur PostgreSQL 18.6 local.
 - Projet Neon provisionné via `neon init` puis `neon deploy`
-  (branche `production`, région `aws-eu-central-1`).
-- Migration initiale appliquée sur Neon `production`.
-- Branche `dev-phase-2a` créée depuis `production`, migrée avec :
+  (branche `production`, région `aws-eu-central-1`). Cette branche est la base
+  de développement du projet : elle ne contient aucune donnée réelle.
+- Chaîne complète appliquée sur Neon `production` :
+  - `20261212154128_init` ;
   - `20261212162121_add_driver_identity_names` ;
   - `20261213110000_add_violation_idempotency_and_status_reasons` ;
   - `20261213130000_add_payment_management`.
-- Seed exécuté sur la branche `dev-phase-2a` : 4 utilisateurs, 4 conducteurs,
-  5 véhicules, 15 infractions, 8 paiements fictifs (des paiements E2E simulés
-  s'y ajoutent lors des vérifications navigateur).
+- Une copie de travail `dev-phase-2a` existe également et a servi aux tests
+  Phase 2C ; elle contient des paiements E2E supplémentaires.
+- Seed exécuté sur `production` : 4 utilisateurs, 4 conducteurs, 5 véhicules,
+  15 infractions, 8 paiements fictifs. La branche `dev-phase-2a` contient
+  12 paiements après les vérifications navigateur.
 - `npx auth check schema` : succès.
 - `npm run typecheck` : succès.
 - `npm run lint` : succès.
@@ -232,12 +236,11 @@ masqués ne constituent jamais une protection.
 
 ## Points ouverts
 
-- **Aucune migration 2A/2B/2C n'est appliquée à la branche Neon `production`.**
-  La branche `dev-phase-2a` est la seule branche à jour. Appliquer
-  `npm run db:migrate:deploy` sur la branche de production après revue complète
-  de la chaîne et avant tout déploiement applicatif.
+- **Attention au nom de branche** : la branche Neon `production` est la base de
+  développement de ce projet éducatif, sans données réelles. Elle a reçu toute la
+  chaîne de migrations. Aucun environnement de production réel n'est déployé.
 - La branche `dev-phase-2a` expire automatiquement le **19 décembre 2026**
-  (politique `neon.ts`). La recréer depuis la production si elle disparaît.
+  (politique `neon.ts`). La recréer depuis `production` si elle disparaît.
 - Les modules Utilisateurs, Rapports, Activités et Paramètres restent des pages
   d'attente ou des fonctionnalités partielles.
 - Les remboursements sont totaux uniquement, un par paiement, et réservés aux

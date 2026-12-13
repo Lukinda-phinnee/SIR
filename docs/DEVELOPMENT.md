@@ -70,29 +70,31 @@ Avant toute migration ou opération destructive :
 neon status
 ```
 
-La Phase 2C est développée sur la branche Neon **`dev-phase-2a`** (branche de
-développement du projet), créée depuis `production` et expirant le
-19 décembre 2026 selon la politique de `neon.ts`. La branche `production` n'a
-reçu **aucune** des migrations Phase 2A, 2B ou 2C.
+La base de développement du projet est la branche Neon nommée
+**`production`**. Ce nom est historique et trompeur : elle ne contient aucune
+donnée réelle et sert uniquement au prototype éducatif SIGSIR. Elle a reçu
+toute la chaîne de migrations Phase 1, 2A, 2B et 2C.
 
-Créer ou rejoindre la branche de développement :
+La branche **`dev-phase-2a`** est une copie de travail secondaire utilisée pour
+les campagnes E2E ; elle expire le 19 décembre 2026 selon la politique de
+`neon.ts`.
 
-```bash
-neon checkout dev-phase-2a --create
-```
-
-Ne jamais exécuter de migration ou de seed de test sur `production` sans
-décision explicite de déploiement. Pour recréer une branche de développement
-depuis la production :
+Rejoindre la base de développement :
 
 ```bash
-neon checkout dev-phase-2a --create
+neon checkout production
 ```
+
+Avant toute migration, vérifier la branche et l'URL affichées par
+`npx prisma migrate status`. Ne pas confondre le nom de branche `production`
+avec un déploiement de production réel : aucun environnement de production
+n'est déployé pour ce projet.
 
 `.neon` est ignoré par Git. Attention : Next.js charge automatiquement
 `.env.production.local` en production ; ne pas y stocker une sauvegarde
 d'environnement. Utiliser un nom non reconnu, par exemple
-`.env.production.bak`.
+`.env.production.bak`, qui contient ici les identifiants de la branche de
+développement `production`.
 
 ## Configurer Neon
 
@@ -111,11 +113,11 @@ neon deploy
 ```
 
 `neon deploy` applique `neon.ts`, provisionne le service Postgres et injecte les
-variables Neon dans `.env`. Pour le développement Phase 2A/2B, se placer ensuite
-sur la branche dédiée avant d'appliquer les migrations :
+variables Neon dans `.env`. La branche `production` étant la base de
+développement du projet, s'y placer avant d'appliquer les migrations :
 
 ```bash
-neon checkout dev-phase-2a
+neon checkout production
 npm run db:migrate:deploy
 npm run db:seed          # développement/démonstration uniquement
 ```
@@ -162,7 +164,7 @@ Créer une migration en développement :
 npm run db:migrate -- --name ma_modification
 ```
 
-Appliquer les migrations existantes (Neon, CI, production) :
+Appliquer les migrations existantes (Neon, CI, environnement déployé) :
 
 ```bash
 npm run db:migrate:deploy
@@ -256,9 +258,9 @@ PostgreSQL (dont les 15 scénarios paiements de la Phase 2C).
 
 ### Tests d'intégration PostgreSQL
 
-Ils sont ignorés si `TEST_DATABASE_URL` n'est pas défini. La suite local utilise
-une base PostgreSQL isolée, jamais la branche de production ni les données de
-démonstration Neon.
+Ils sont ignorés si `TEST_DATABASE_URL` n'est pas défini. La suite locale utilise
+une base PostgreSQL isolée. Une campagne explicite peut cibler la branche Neon
+de développement en passant son URL directe dans `TEST_DATABASE_URL`.
 
 ```bash
 createdb sigsir_test
@@ -326,12 +328,14 @@ node scripts/e2e-payment.cjs
 ```
 
 Variables : `E2E_VIOLATION_REFERENCE`, `E2E_PAYMENT_AMOUNT`,
-`E2E_EXPECTED_FINE`, `E2E_NOTES`, `E2E_EMAIL`, `E2E_PASSWORD`. Les captures et
-le PDF sont écrits dans `e2e-artifacts/` (non versionné). Le script ne crée que
-des paiements simulés sur la branche de développement.
+`E2E_EXPECTED_FINE`, `E2E_NOTES`, `E2E_PAYMENT_ID`, `E2E_EXPECTED_STATUS`,
+`E2E_EMAIL`, `E2E_PASSWORD`, `E2E_CDP_URL`. Les captures et le PDF sont écrits
+dans `e2e-artifacts/` (non versionné). Le script ne crée que des paiements
+simulés sur la branche de développement.
 
 Les vérifications des Phases 2A et 2B ont également été effectuées dans un
-navigateur contre la branche `dev-phase-2a`.
+navigateur contre la branche `dev-phase-2a`. La Phase 2C a été vérifiée contre
+la branche de développement `production` après application des migrations.
 
 ## Vérifier l'authentification à la main
 

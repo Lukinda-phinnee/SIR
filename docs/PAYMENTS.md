@@ -150,5 +150,6 @@ Les montants annulés ou remboursés ne sont jamais comptés comme encaissements
 - Les remboursements sont totaux uniquement et réservés aux administrateurs.
 - Aucun ajustement manuel de solde n'existe.
 - Le reçu est un document HTML imprimable, non signé électroniquement.
-- La production n'a pas encore reçu les migrations 2A/2B/2C ; ne pas y déployer
-  cette version avant revue et application de toute la chaîne.
+- La branche Neon nommée `production` est la base de développement du projet
+  (aucune donnée réelle) et a reçu toute la chaîne de migrations. Aucun
+  environnement de production réel n'est déployé.

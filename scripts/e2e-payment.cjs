@@ -11,6 +11,7 @@ const VIOLATION_REFERENCE =
   process.env.E2E_VIOLATION_REFERENCE ?? "INF-2026-0014";
 const PAYMENT_AMOUNT = process.env.E2E_PAYMENT_AMOUNT ?? "35.00";
 const EXPECTED_FINE = process.env.E2E_EXPECTED_FINE ?? "135,00";
+const EXPECTED_STATUS = process.env.E2E_EXPECTED_STATUS ?? "En attente";
 const NOTES =
   process.env.E2E_NOTES ?? "E2E navigateur — encaissement simulé partiel";
 
@@ -247,7 +248,7 @@ async function main() {
       existingReference,
       VIOLATION_REFERENCE,
       displayedExistingAmount,
-      "En attente",
+      EXPECTED_STATUS,
       "sans valeur officielle",
     ]) {
       if (!existingReceipt.toLowerCase().includes(expected.toLowerCase())) {
