@@ -69,7 +69,7 @@ export default async function PaymentReceiptPage({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <style>{`@media print { @page { size: A4; margin: 12mm; } body { background: #fff !important; } }`}</style>
 
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">

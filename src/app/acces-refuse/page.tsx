@@ -16,7 +16,7 @@ export default async function AccessDeniedPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <section className="flex w-full max-w-md flex-col items-center gap-5 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+      <section className="flex w-full flex-col items-center gap-5 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         <SigsirLogo size={40} />
         <div className="flex size-11 items-center justify-center rounded-full bg-critical-container text-on-critical-container">
           <ShieldAlert className="size-5" aria-hidden="true" />

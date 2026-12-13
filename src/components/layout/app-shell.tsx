@@ -81,7 +81,7 @@ export function AppShell({ user, children }: AppShellProps) {
           />
         </div>
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
-          <div className="mx-auto w-full max-w-[1440px] print:max-w-none">{children}</div>
+          <div className="w-full">{children}</div>
         </main>
       </div>
     </div>
