@@ -55,6 +55,9 @@ describe("matrice de permissions", () => {
     expect(hasPermission("OFFICER", PERMISSIONS.PAYMENTS_CREATE)).toBe(true);
     expect(hasPermission("OFFICER", PERMISSIONS.PAYMENTS_REFUND)).toBe(false);
     expect(hasPermission("ADMIN", PERMISSIONS.PAYMENTS_REFUND)).toBe(true);
+    // Les rapports et statistiques globales sont réservés aux administrateurs.
+    expect(hasPermission("OFFICER", PERMISSIONS.REPORTS_READ)).toBe(false);
+    expect(hasPermission("ADMIN", PERMISSIONS.REPORTS_READ)).toBe(true);
   });
 
   it("accorde à l'administrateur les opérations sensibles sur les infractions", () => {

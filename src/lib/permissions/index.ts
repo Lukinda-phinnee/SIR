@@ -97,7 +97,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     PERMISSIONS.FINES_READ,
     PERMISSIONS.PAYMENTS_READ,
     PERMISSIONS.PAYMENTS_CREATE,
-    PERMISSIONS.REPORTS_READ,
+    // Les rapports et statistiques globales sont réservés aux administrateurs.
   ]),
   DRIVER: new Set<Permission>([
     PERMISSIONS.DRIVER_PORTAL,
