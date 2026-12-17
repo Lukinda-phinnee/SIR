@@ -307,3 +307,4 @@ BETTER_AUTH_URL="http://localhost:3000"
 `DIRECT_URL` reste accepté comme surcharge explicite pour un environnement
 non-Neon. Le guide complet se trouve dans
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+# SIR
