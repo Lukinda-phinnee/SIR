@@ -9,19 +9,19 @@ export function CategoryTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-border text-left">
-            <th className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            <th className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
               Rang
             </th>
-            <th className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            <th className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
               Catégorie
             </th>
-            <th className="h-9 px-3 text-right text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            <th className="h-11 bg-slate-900 px-3 text-right text-xs font-semibold tracking-wide text-white uppercase">
               Infractions
             </th>
-            <th className="h-9 px-3 text-right text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            <th className="h-11 bg-slate-900 px-3 text-right text-xs font-semibold tracking-wide text-white uppercase">
               Part
             </th>
           </tr>
@@ -30,9 +30,9 @@ export function CategoryTable({
           {categories.map((category, index) => (
             <tr
               key={category.id}
-              className="border-b border-border last:border-0"
+              className="border-b border-border/70 odd:bg-white even:bg-blue-50/80 hover:bg-blue-100 dark:odd:bg-black dark:even:bg-slate-950"
             >
-              <td className="px-3 py-2.5 text-[11px] tabular-nums text-muted-foreground">
+              <td className="px-3 py-2.5 text-sm tabular-nums text-muted-foreground">
                 {index + 1}
               </td>
               <td className="px-3 py-2.5 font-medium text-foreground">

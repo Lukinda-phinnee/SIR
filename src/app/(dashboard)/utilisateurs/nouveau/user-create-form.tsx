@@ -98,7 +98,7 @@ export function UserCreateForm() {
                 </option>
               ))}
             </select>
-            <p id="role-hint" className="text-[10px] text-muted-foreground">
+            <p id="role-hint" className="text-xs text-muted-foreground">
               Le rôle détermine les modules accessibles. Un conducteur n&apos;a
               accès qu&apos;à son espace personnel.
             </p>
@@ -149,7 +149,7 @@ export function UserCreateForm() {
             </div>
           </div>
 
-          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">
             Au moins 10 caractères, avec une majuscule, une minuscule et un
             chiffre. Le mot de passe est haché par Better Auth avant écriture ;
             il n&apos;est jamais stocké ni affiché en clair.
@@ -180,7 +180,7 @@ export function UserCreateForm() {
               <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
               <h2 className="text-sm font-semibold">Règles de sécurité</h2>
             </div>
-            <ul className="mt-3 flex flex-col gap-2.5 text-[11px] leading-4 text-muted-foreground">
+            <ul className="mt-3 flex flex-col gap-2.5 text-xs leading-4 text-muted-foreground">
               <li>Le rôle et le statut sont contrôlés côté serveur.</li>
               <li>Une adresse e-mail ne peut être utilisée qu&apos;une fois.</li>
               <li>
@@ -199,10 +199,10 @@ export function UserCreateForm() {
             <dl className="mt-3 flex flex-col gap-3">
               {ROLES.map((role) => (
                 <div key={role}>
-                  <dt className="text-[11px] font-medium">
+                  <dt className="text-xs font-medium">
                     {ROLE_LABELS[role]}
                   </dt>
-                  <dd className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                  <dd className="mt-0.5 text-xs leading-4 text-muted-foreground">
                     {ROLE_DESCRIPTIONS[role]}
                   </dd>
                 </div>

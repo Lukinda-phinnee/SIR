@@ -49,7 +49,7 @@ export function MetricCard({
   const content = (
     <>
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-[12px] font-medium text-muted-foreground">
+        <h2 className="text-xs font-medium text-muted-foreground">
           {label}
         </h2>
         <span
@@ -65,7 +65,7 @@ export function MetricCard({
         <p className="font-display text-[32px] leading-9 font-semibold tracking-[-0.75px] text-foreground tabular-nums">
           {value}
         </p>
-        <p className={cn("text-[11px] leading-4 tabular-nums", tones.hint)}>
+        <p className={cn("text-xs leading-4 tabular-nums", tones.hint)}>
           {hint}
         </p>
       </div>
@@ -79,7 +79,7 @@ export function MetricCard({
   );
 
   const classes =
-    "flex h-full flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors";
+    "flex h-full flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm transition-colors sm:p-5";
 
   if (href) {
     return (

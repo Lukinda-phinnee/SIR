@@ -22,17 +22,18 @@ export function ModulePlaceholder({
   return (
     <PageContainer>
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title={title}
         description={description}
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-container px-2.5 py-1 text-[11px] font-medium text-on-warning-container">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-container px-2.5 py-1 text-xs font-medium text-on-warning-container">
             <Construction className="size-3.5" aria-hidden="true" />
             Phase 2
           </span>
         }
       />
 
-      <section className="rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <section className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex max-w-2xl flex-col gap-4">
           <div className="flex size-10 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
             <Icon className="size-5" aria-hidden="true" />
@@ -48,14 +49,14 @@ export function ModulePlaceholder({
           </div>
 
           <div className="rounded-lg border border-border bg-background p-4">
-            <p className="mb-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+            <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
               Fonctionnalités prévues
             </p>
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-start gap-2 text-xs leading-5 text-foreground"
+                  className="flex items-start gap-2 text-sm leading-5 text-foreground"
                 >
                   <Check
                     className="mt-0.5 size-3.5 shrink-0 text-primary"
@@ -67,7 +68,7 @@ export function ModulePlaceholder({
             </ul>
           </div>
 
-          <p className={cn("text-[10px] leading-4 text-muted-foreground")}>
+          <p className={cn("text-xs leading-5 text-muted-foreground")}>
             Aucun résultat fictif n&apos;est affiché ici. Les données réelles
             apparaîtront uniquement lorsque les services de ce module auront été
             implémentés et testés.

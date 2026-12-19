@@ -60,13 +60,13 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
     (pathname.startsWith("/profil") ? "Mon profil" : "VIAROUTE");
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-sm supports-backdrop-filter:bg-card/85 lg:px-6">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-4 text-white lg:px-6">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="text-slate-200 hover:bg-white/10 hover:text-white lg:hidden"
           onClick={onOpenMobile}
           aria-label="Ouvrir le menu de navigation"
         >
@@ -77,12 +77,12 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
           <ol className="flex min-w-0 items-center gap-1.5">
             {active ? (
               <>
-                <li className="hidden text-xs text-muted-foreground sm:block">
+                <li className="hidden text-xs text-slate-400 sm:block">
                   {active.group.label}
                 </li>
                 <li
                   aria-hidden="true"
-                  className="hidden text-xs text-muted-foreground sm:block"
+                  className="hidden text-xs text-slate-500 sm:block"
                 >
                   /
                 </li>
@@ -90,7 +90,7 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
             ) : null}
             <li
               aria-current="page"
-              className="truncate text-sm font-medium text-foreground"
+              className="truncate text-sm font-medium text-white"
             >
               {pageLabel}
             </li>
@@ -105,7 +105,7 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
               type="button"
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="text-slate-200 hover:bg-white/10 hover:text-white md:hidden"
               onClick={() => setSearchOpen((value) => !value)}
               aria-label="Ouvrir la recherche globale"
               aria-expanded={searchOpen}
@@ -125,7 +125,7 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
                 Recherche globale
               </label>
               <Search
-                className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground"
+                className="pointer-events-none absolute left-3 size-3.5 text-slate-400"
                 aria-hidden="true"
               />
               <Input
@@ -133,7 +133,7 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
                 name="q"
                 type="search"
                 placeholder="Rechercher infraction, plaque…"
-                className="h-9 rounded-lg border-border bg-background pr-3 pl-9 text-sm shadow-none placeholder:text-muted-foreground"
+                className="h-9 rounded-lg border-slate-700 bg-slate-900 pr-3 pl-9 text-sm text-white shadow-none placeholder:text-slate-400"
               />
             </form>
           </>
@@ -145,7 +145,7 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
               type="button"
               variant="ghost"
               size="icon"
-              className="relative text-muted-foreground"
+              className="relative text-slate-300 hover:bg-white/10 hover:text-white"
               aria-label="Notifications"
             >
               <Bell className="size-[18px]" aria-hidden="true" />
@@ -173,28 +173,28 @@ export function Topbar({ user, onOpenMobile }: TopbarProps) {
           </PopoverContent>
         </Popover>
 
-        <div className="mx-1 hidden h-6 w-px bg-border sm:block" />
+        <div className="mx-1 hidden h-6 w-px bg-slate-700 sm:block" />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-2 rounded-lg p-1 text-left transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center gap-2 rounded-lg p-1 text-left transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-blue-400"
               aria-label="Menu du compte"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-semibold text-on-primary-container">
                 {initials}
               </span>
               <span className="hidden min-w-0 flex-col sm:flex">
-                <span className="max-w-36 truncate text-sm leading-5 font-medium text-foreground">
+                <span className="max-w-36 truncate text-sm leading-5 font-medium text-white">
                   {fullName}
                 </span>
-                <span className="text-xs leading-4 text-muted-foreground">
+                <span className="text-xs leading-4 text-slate-300">
                   {ROLE_LABELS[user.role]}
                 </span>
               </span>
               <ChevronDown
-                className="hidden size-3.5 text-muted-foreground sm:block"
+                className="hidden size-3.5 text-slate-300 sm:block"
                 aria-hidden="true"
               />
             </button>

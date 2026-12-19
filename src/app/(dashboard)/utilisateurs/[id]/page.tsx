@@ -46,7 +46,7 @@ function AccountStatus({ isActive }: { isActive: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex w-max items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex w-max items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
         isActive
           ? "bg-success-container text-on-success-container"
           : "bg-muted text-muted-foreground",
@@ -78,7 +78,7 @@ function StatCard({
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <span
           className={cn(
             "grid size-7 place-items-center rounded-lg",
@@ -133,7 +133,7 @@ export default async function UserDetailPage({
     user.counts.refundsAuthorized;
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <SuccessBanner success={succes} />
 
       <Link
@@ -145,12 +145,13 @@ export default async function UserDetailPage({
       </Link>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         eyebrow="Administration"
         title={user.name}
         description={user.email}
         actions={
           isSelf ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
               Votre propre compte est protégé
             </span>
@@ -167,7 +168,7 @@ export default async function UserDetailPage({
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <RoleBadge label={STORED_USER_ROLE_LABELS[user.role]} />
         <AccountStatus isActive={user.isActive} />
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarDays className="size-3.5" aria-hidden="true" />
           Inscrit le {formatDate(user.createdAt)}
         </span>
@@ -230,33 +231,33 @@ export default async function UserDetailPage({
             </div>
             <dl className="mt-3 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[11px] text-muted-foreground">
+                <dt className="text-xs text-muted-foreground">
                   Identifiant de connexion
                 </dt>
-                <dd className="flex items-center gap-1.5 text-[11px] font-medium">
+                <dd className="flex items-center gap-1.5 text-xs font-medium">
                   <Mail className="size-3.5" aria-hidden="true" />
                   {user.email}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[11px] text-muted-foreground">
+                <dt className="text-xs text-muted-foreground">
                   E-mail vérifié
                 </dt>
-                <dd className="text-[11px] font-medium">
+                <dd className="text-xs font-medium">
                   {user.emailVerified ? "Oui" : "Non"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[11px] text-muted-foreground">
+                <dt className="text-xs text-muted-foreground">
                   Dernière mise à jour
                 </dt>
-                <dd className="text-[11px] font-medium">
+                <dd className="text-xs font-medium">
                   {formatDate(user.updatedAt)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-[11px] text-muted-foreground">Rôle</dt>
-                <dd className="text-[11px] font-medium">
+                <dt className="text-xs text-muted-foreground">Rôle</dt>
+                <dd className="text-xs font-medium">
                   {STORED_USER_ROLE_LABELS[user.role]}
                 </dd>
               </div>
@@ -266,14 +267,14 @@ export default async function UserDetailPage({
               <div className="mt-4 rounded-lg border border-border bg-muted/20 p-3">
                 <div className="flex items-center gap-2">
                   <Car className="size-4 text-primary" aria-hidden="true" />
-                  <p className="text-[11px] font-medium">Profil conducteur</p>
+                  <p className="text-xs font-medium">Profil conducteur</p>
                 </div>
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Permis {user.driver.driverLicenseNumber}
                 </p>
                 <Link
                   href={`/conducteurs/${user.driver.id}`}
-                  className="mt-2 inline-block text-[10px] font-medium text-primary hover:underline"
+                  className="mt-2 inline-block text-xs font-medium text-primary hover:underline"
                 >
                   Consulter le dossier conducteur
                 </Link>
@@ -287,27 +288,27 @@ export default async function UserDetailPage({
                 <History className="size-4 text-primary" aria-hidden="true" />
                 <h2 className="text-sm font-semibold">Historique du compte</h2>
               </div>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {user.history.length} événement
                 {user.history.length > 1 ? "s" : ""}
               </span>
             </div>
 
             {user.history.length === 0 ? (
-              <p className="mt-3 text-[11px] text-muted-foreground">
+              <p className="mt-3 text-xs text-muted-foreground">
                 Aucun événement enregistré pour ce compte.
               </p>
             ) : (
               <ol className="mt-3 flex max-h-80 flex-col gap-3 overflow-y-auto pr-1">
                 {user.history.map((entry) => (
                   <li key={entry.id} className="border-l-2 border-border pl-3">
-                    <p className="text-[11px] font-medium">
+                    <p className="text-xs font-medium">
                       {AUDIT_LABELS[entry.action] ?? entry.action}
                     </p>
-                    <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                    <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
                       {entry.description}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {formatDate(entry.createdAt)}
                       {entry.actorName ? ` · ${entry.actorName}` : ""}
                     </p>

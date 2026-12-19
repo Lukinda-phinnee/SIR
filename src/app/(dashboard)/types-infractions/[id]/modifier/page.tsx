@@ -25,11 +25,11 @@ export default async function EditCategoryPage({
   if (!category) notFound();
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <Button
         asChild
         variant="ghost"
-        className="h-8 w-max gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground"
+        className="h-8 w-max gap-1.5 rounded-md px-2 text-xs text-muted-foreground"
       >
         <Link href={`/types-infractions/${category.id}`}>
           <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -38,6 +38,7 @@ export default async function EditCategoryPage({
       </Button>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title="Modifier la catégorie"
         description={`Mettez à jour « ${category.name} ». Les infractions existantes conservent leur montant historique.`}
       />
@@ -58,12 +59,12 @@ export default async function EditCategoryPage({
             <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Impact de la modification</h2>
           </div>
-          <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
             {category.violationCount > 0
               ? `${category.violationCount} infraction${category.violationCount > 1 ? "s" : ""} utilise${category.violationCount > 1 ? "nt" : ""} déjà cette catégorie. Leur montant figé ne sera pas recalculé.`
               : "Aucune infraction n'utilise encore cette catégorie."}
           </p>
-          <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
             La modification est auditée dans le journal d&apos;activités avec
             l&apos;identité de l&apos;administrateur.
           </p>

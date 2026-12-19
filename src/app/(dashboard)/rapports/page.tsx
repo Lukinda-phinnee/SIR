@@ -39,7 +39,7 @@ export const metadata: Metadata = { title: "Rapports et statistiques" };
 export const dynamic = "force-dynamic";
 
 const cardClass =
-  "rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]";
+  "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5";
 
 type ReportsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -101,7 +101,7 @@ function StatusBreakdown({ overview }: { overview: ReportOverview }) {
         <h2 className="text-sm font-semibold text-foreground">
           Répartition par statut
         </h2>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Nombre d&apos;infractions pour chaque statut.
         </p>
       </div>
@@ -112,7 +112,7 @@ function StatusBreakdown({ overview }: { overview: ReportOverview }) {
             key={tile.label}
             className="rounded-lg border border-border bg-background px-3 py-2.5"
           >
-            <p className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {tile.label}
             </p>
             <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
@@ -122,7 +122,7 @@ function StatusBreakdown({ overview }: { overview: ReportOverview }) {
         ))}
       </div>
 
-      <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
+      <p className="mt-3 text-xs leading-5 text-muted-foreground">
         La répartition est calculée sur la période et la catégorie
         sélectionnées, indépendamment du filtre de statut. « Partiellement
         payées » regroupe les infractions en attente ayant reçu au moins un
@@ -168,8 +168,9 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     : "/rapports/export";
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title="Rapports et statistiques"
         description="Indicateurs consolidés des infractions et des encaissements simulés. Ces montants ne représentent pas des recettes publiques vérifiées."
         actions={
@@ -177,7 +178,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <Button
               asChild
               variant="outline"
-              className="h-9 gap-2 rounded-lg px-3.5 text-[13px]"
+              className="h-10 gap-2 rounded-lg px-4 text-sm"
             >
               <a href={exportHref} download>
                 <Download className="size-4" aria-hidden="true" />
@@ -193,7 +194,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
       {filterError ? (
         <div
           role="alert"
-          className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[12px] text-destructive"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
         >
           {filterError}
         </div>
@@ -225,10 +226,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           >
             <article className={`${cardClass} lg:col-span-7`}>
               <div className="mb-4 flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="text-base font-semibold text-foreground">
                   Infractions par catégorie
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Nombre d&apos;infractions et part de la population filtrée.
                 </p>
               </div>
@@ -248,15 +249,15 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <article className={`${cardClass} lg:col-span-5`}>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-semibold text-foreground">
+                  <h2 className="text-base font-semibold text-foreground">
                     Encaissements par mois
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Paiements effectués, remboursements exclus.
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-muted-foreground uppercase">
+                  <p className="text-xs text-muted-foreground uppercase">
                     Total période
                   </p>
                   <p className="text-sm font-semibold tabular-nums">
@@ -284,10 +285,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           >
             <article className={cardClass}>
               <div className="mb-4 flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="text-base font-semibold text-foreground">
                   Catégories les plus fréquentes
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Classement décroissant des catégories sur la période.
                 </p>
               </div>
@@ -306,10 +307,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
 
             <article className={cardClass}>
               <div className="mb-4 flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="text-base font-semibold text-foreground">
                   Paiements récents
                 </h2>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Derniers encaissements liés aux infractions filtrées.
                 </p>
               </div>
@@ -331,10 +332,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <article className={cardClass}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-sm font-semibold text-foreground">
+                  <h2 className="text-base font-semibold text-foreground">
                     Infractions récentes
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Les {formatNumber(overview.recentViolations.length)}{" "}
                     infractions les plus récentes correspondant aux filtres.
                   </p>
@@ -342,7 +343,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                 <Button
                   asChild
                   variant="outline"
-                  className="h-8 rounded-lg text-[11px]"
+                  className="h-9 rounded-lg text-sm"
                 >
                   <Link href="/infractions">Voir le registre complet</Link>
                 </Button>

@@ -6,8 +6,8 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { ReportPaymentRow } from "../report.service";
 
 const headClass =
-  "h-9 px-3 text-left text-[10px] font-medium tracking-wide text-muted-foreground uppercase";
-const cellClass = "px-3 py-2.5";
+  "h-11 bg-slate-900 px-3 text-left text-xs font-semibold tracking-wide text-white uppercase";
+const cellClass = "px-3 py-2.5 text-sm";
 
 export function RecentPaymentsTable({
   payments,
@@ -16,7 +16,7 @@ export function RecentPaymentsTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-[12px]">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-border">
             <th className={headClass}>Référence</th>
@@ -32,12 +32,12 @@ export function RecentPaymentsTable({
           {payments.map((payment) => (
             <tr
               key={payment.id}
-              className="border-b border-border last:border-0"
+              className="border-b border-border/70 odd:bg-white even:bg-blue-50/80 hover:bg-blue-100 dark:odd:bg-black dark:even:bg-slate-950"
             >
               <td className={cellClass}>
                 <Link
                   href={`/paiements/${payment.id}`}
-                  className="font-mono text-[11px] font-medium hover:text-primary hover:underline"
+                  className="font-mono text-sm font-medium hover:text-primary hover:underline"
                 >
                   {payment.paymentReference}
                 </Link>
@@ -51,7 +51,7 @@ export function RecentPaymentsTable({
               <td className={`${cellClass} whitespace-nowrap`}>
                 <Link
                   href={`/infractions/${payment.violationId}`}
-                  className="font-mono text-[11px] hover:text-primary hover:underline"
+                  className="font-mono text-sm hover:text-primary hover:underline"
                 >
                   {payment.violationReferenceNumber}
                 </Link>

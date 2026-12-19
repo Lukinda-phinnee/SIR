@@ -18,10 +18,10 @@ export function CategoryChart({
       {categories.map((category) => (
         <li key={category.id} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="truncate text-[12px] text-foreground">
+            <span className="truncate text-sm text-foreground">
               {category.name}
             </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
               {formatNumber(category.count)} · {category.percentage} %
             </span>
           </div>

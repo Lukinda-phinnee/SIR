@@ -95,7 +95,7 @@ export function UserEditForm({
             disabled
             className="h-10 rounded-lg bg-muted/40 px-3 text-muted-foreground"
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             L&apos;adresse e-mail sert d&apos;identifiant de connexion et
             n&apos;est pas modifiable dans ce module.
           </p>
@@ -114,7 +114,7 @@ export function UserEditForm({
               >
                 <option value="ADMIN">{ROLE_LABELS.ADMIN}</option>
               </select>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Vous ne pouvez pas retirer vos propres droits
                 d&apos;administration.
               </p>
@@ -135,7 +135,7 @@ export function UserEditForm({
               ))}
             </select>
           )}
-          <p id="role-hint" className="text-[10px] text-muted-foreground">
+          <p id="role-hint" className="text-xs text-muted-foreground">
             {ROLE_DESCRIPTIONS[isSelf ? "ADMIN" : role]}
           </p>
           <FieldError messages={errors?.role} id="role-error" />

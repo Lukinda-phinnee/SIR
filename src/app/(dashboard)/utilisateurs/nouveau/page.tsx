@@ -14,7 +14,7 @@ export default async function NewUserPage() {
   await requirePagePermission(PERMISSIONS.USERS_MANAGE);
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <Link
         href="/utilisateurs"
         className="mb-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
@@ -24,6 +24,7 @@ export default async function NewUserPage() {
       </Link>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         eyebrow="Administration"
         title="Créer un utilisateur"
         description="Créez un compte nominatif et attribuez-lui le rôle correspondant à ses missions."

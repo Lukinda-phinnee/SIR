@@ -15,11 +15,11 @@ export default async function NewCategoryPage() {
   await requirePagePermission(PERMISSIONS.CATEGORIES_MANAGE);
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <Button
         asChild
         variant="ghost"
-        className="h-8 w-max gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground"
+        className="h-8 w-max gap-1.5 rounded-md px-2 text-xs text-muted-foreground"
       >
         <Link href="/types-infractions">
           <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -28,6 +28,7 @@ export default async function NewCategoryPage() {
       </Button>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title="Nouvelle catégorie d'infraction"
         description="Définissez un libellé, une description et le tarif qui sera appliqué aux nouvelles infractions."
       />
@@ -48,7 +49,7 @@ export default async function NewCategoryPage() {
             <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Règles métier</h2>
           </div>
-          <ul className="mt-3 flex flex-col gap-2 text-[11px] leading-5 text-muted-foreground">
+          <ul className="mt-3 flex flex-col gap-2 text-xs leading-5 text-muted-foreground">
             <li>Le nom doit être unique, sans tenir compte de la casse.</li>
             <li>Le tarif doit être strictement positif et limité à deux décimales.</li>
             <li>Le montant est figé dans chaque infraction lors de sa création.</li>

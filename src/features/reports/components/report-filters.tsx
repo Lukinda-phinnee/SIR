@@ -13,8 +13,8 @@ import {
 } from "../report.validation";
 
 const fieldClass =
-  "h-9 w-full rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
-const labelClass = "text-[11px] font-medium text-muted-foreground";
+  "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
+const labelClass = "text-xs font-medium text-muted-foreground";
 
 export function ReportFilters({
   filters,
@@ -26,7 +26,7 @@ export function ReportFilters({
   return (
     <section
       aria-label="Filtres du rapport"
-      className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]"
+      className="rounded-xl border border-border bg-card p-4 shadow-sm"
     >
       <form method="get" action="/rapports" className="flex flex-col gap-3">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -97,19 +97,19 @@ export function ReportFilters({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" className="h-9 rounded-lg px-3.5 text-[13px]">
+          <Button type="submit" className="h-10 rounded-lg px-4 text-sm">
             Filtrer
           </Button>
           {hasActiveReportFilters(filters) ? (
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-lg px-3 text-[13px]"
+              className="h-10 rounded-lg px-3 text-sm"
             >
               <Link href="/rapports">Réinitialiser</Link>
             </Button>
           ) : null}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Les filtres s&apos;appliquent aux indicateurs, aux graphiques et aux
             exports CSV.
           </p>

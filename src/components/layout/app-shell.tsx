@@ -32,10 +32,10 @@ export function AppShell({ user, children }: AppShellProps) {
   }
 
   return (
-    <div className="flex w-full min-h-screen bg-background">
+    <div className="flex h-dvh min-h-dvh w-full overflow-hidden bg-background print:h-auto print:min-h-0 print:overflow-visible">
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-slate-800 bg-slate-950 transition-[width] duration-200 ease-out lg:flex print:hidden",
+          "hidden h-full shrink-0 overflow-hidden border-r border-slate-800 bg-slate-950 transition-[width] duration-200 ease-out lg:flex print:hidden",
           collapsed ? "w-[72px]" : "w-[240px]",
         )}
         aria-label="Navigation latérale"
@@ -73,14 +73,14 @@ export function AppShell({ user, children }: AppShellProps) {
         </SheetContent>
       </Sheet>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="print:hidden">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col print:h-auto print:overflow-visible">
+        <div className="z-30 shrink-0 print:hidden">
           <Topbar
             user={user}
             onOpenMobile={() => setMobileOpen(true)}
           />
         </div>
-        <main className="flex-1 px-4 py-4 sm:px-4 lg:px-4 lg:py-5 print:p-0">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-4 lg:px-4 lg:py-5 print:overflow-visible print:p-0">
           <div className="w-full">{children}</div>
         </main>
       </div>

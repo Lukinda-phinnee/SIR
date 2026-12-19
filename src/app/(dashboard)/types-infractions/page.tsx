@@ -74,17 +74,18 @@ export default async function ViolationCategoriesPage({
   }
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <SuccessBanner success={rawParams.succes} />
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title="Types d'infractions"
         description="Gérez le catalogue des infractions et les tarifs appliqués lors de la saisie d'un procès-verbal."
         actions={
           canManage ? (
             <Button
               asChild
-              className="h-9 gap-2 rounded-lg bg-primary px-3.5 text-[13px] hover:bg-primary-hover"
+              className="h-11 gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-950 hover:bg-slate-100"
             >
               <Link href="/types-infractions/nouvelle">
                 <Plus className="size-4" aria-hidden="true" />
@@ -95,7 +96,7 @@ export default async function ViolationCategoriesPage({
         }
       />
 
-      <section className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <section className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <form
           method="get"
           className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
@@ -103,7 +104,7 @@ export default async function ViolationCategoriesPage({
           <div className="w-full sm:max-w-xs">
             <label
               htmlFor="categorie-search"
-              className="mb-1 block text-[11px] font-medium text-muted-foreground"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
             >
               Rechercher
             </label>
@@ -119,7 +120,7 @@ export default async function ViolationCategoriesPage({
           <div className="flex flex-col gap-1">
             <label
               htmlFor="statut"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-xs font-medium text-muted-foreground"
             >
               Statut
             </label>
@@ -127,7 +128,7 @@ export default async function ViolationCategoriesPage({
               id="statut"
               name="statut"
               defaultValue={query.statut}
-              className="h-9 rounded-lg border border-input bg-card px-3 text-[13px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <option value="all">Tous les statuts</option>
               <option value="active">Actives</option>
@@ -136,14 +137,14 @@ export default async function ViolationCategoriesPage({
           </div>
 
           <div className="flex items-center gap-2">
-            <Button type="submit" className="h-9 rounded-lg px-3.5 text-[13px]">
+            <Button type="submit" className="h-10 rounded-lg px-4 text-sm">
               Filtrer
             </Button>
             {isFiltered ? (
               <Button
                 asChild
                 variant="ghost"
-                className="h-9 rounded-lg px-3 text-[13px] text-muted-foreground"
+                className="h-10 rounded-lg px-3 text-sm text-muted-foreground"
               >
                 <Link href="/types-infractions">Réinitialiser</Link>
               </Button>
@@ -181,13 +182,13 @@ export default async function ViolationCategoriesPage({
           }
         />
       ) : (
-        <section className="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {formatNumber(result.total)} catégorie
               {result.total > 1 ? "s" : ""}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Les tarifs historiques restent figés sur chaque infraction.
             </p>
           </div>
@@ -195,57 +196,57 @@ export default async function ViolationCategoriesPage({
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="h-9 px-5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-5 text-xs font-semibold tracking-wide text-white uppercase">
                   Catégorie
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Description
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Tarif
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Infractions
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Statut
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Modifiée le
                 </TableHead>
-                <TableHead className="h-9 px-5 text-right text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-5 text-right text-xs font-semibold tracking-wide text-white uppercase">
                   Actions
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {result.items.map((category) => (
-                <TableRow key={category.id} className="border-border">
-                  <TableCell className="px-5 py-3">
+                <TableRow key={category.id} className="border-border/70 odd:bg-white even:bg-blue-50/80 hover:bg-blue-100 dark:odd:bg-black dark:even:bg-slate-950">
+                  <TableCell className="px-5 py-2.5">
                     <Link
                       href={`/types-infractions/${category.id}`}
-                      className="text-[13px] font-medium text-foreground hover:text-primary hover:underline"
+                      className="text-sm font-medium text-foreground hover:text-primary hover:underline"
                     >
                       {category.name}
                     </Link>
                   </TableCell>
-                  <TableCell className="max-w-64 px-3 py-3">
-                    <span className="line-clamp-1 text-xs text-muted-foreground">
+                  <TableCell className="max-w-64 px-3 py-2.5">
+                    <span className="line-clamp-1 text-sm text-muted-foreground">
                       {category.description || "—"}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-[13px] font-medium tabular-nums">
+                  <TableCell className="px-3 py-2.5 text-sm font-medium tabular-nums">
                     {formatCurrency(category.fineAmount)}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-xs tabular-nums text-muted-foreground">
+                  <TableCell className="px-3 py-2.5 text-sm tabular-nums text-muted-foreground">
                     {formatNumber(category.violationCount)}
                   </TableCell>
-                  <TableCell className="px-3 py-3">
+                  <TableCell className="px-3 py-2.5">
                     <span
                       className={
                         category.isActive
-                          ? "inline-flex items-center gap-1.5 rounded-full bg-success-container px-2 py-0.5 text-[11px] font-medium text-on-success-container"
-                          : "inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                          ? "inline-flex items-center gap-1.5 rounded-full bg-success-container px-2 py-0.5 text-xs font-medium text-on-success-container"
+                          : "inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
                       }
                     >
                       <span
@@ -259,10 +260,10 @@ export default async function ViolationCategoriesPage({
                       {category.isActive ? "Active" : "Inactive"}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-xs text-muted-foreground">
+                  <TableCell className="px-3 py-2.5 text-sm text-muted-foreground">
                     {formatDate(category.updatedAt)}
                   </TableCell>
-                  <TableCell className="px-5 py-3">
+                  <TableCell className="px-5 py-2.5">
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         asChild

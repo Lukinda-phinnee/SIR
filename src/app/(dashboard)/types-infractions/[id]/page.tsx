@@ -41,7 +41,7 @@ export const metadata: Metadata = { title: "Détail de la catégorie" };
 export const dynamic = "force-dynamic";
 
 const cardClass =
-  "rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]";
+  "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5";
 
 export default async function CategoryDetailPage({
   params,
@@ -60,14 +60,14 @@ export default async function CategoryDetailPage({
   const canManage = hasPermission(actor.role, PERMISSIONS.CATEGORIES_MANAGE);
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <SuccessBanner success={succes} />
 
       <div>
         <Button
           asChild
           variant="ghost"
-          className="h-8 gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground"
+          className="h-8 gap-1.5 rounded-md px-2 text-xs text-muted-foreground"
         >
           <Link href="/types-infractions">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -77,6 +77,7 @@ export default async function CategoryDetailPage({
       </div>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white shadow-[0_12px_32px_rgba(15,23,42,0.16)] sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-white [&_p]:text-slate-200"
         title={category.name}
         description="Fiche de la catégorie d'infraction, tarif courant et historique d'utilisation."
         actions={
@@ -123,8 +124,8 @@ export default async function CategoryDetailPage({
             <span
               className={
                 category.isActive
-                  ? "ml-auto inline-flex items-center gap-1.5 rounded-full bg-success-container px-2 py-0.5 text-[11px] font-medium text-on-success-container"
-                  : "ml-auto inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                  ? "ml-auto inline-flex items-center gap-1.5 rounded-full bg-success-container px-2 py-0.5 text-xs font-medium text-on-success-container"
+                  : "ml-auto inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
               }
             >
               <span
@@ -139,7 +140,7 @@ export default async function CategoryDetailPage({
             </span>
           </div>
 
-          <dl className="flex flex-col gap-4 text-xs">
+          <dl className="flex flex-col gap-4 text-sm">
             <div className="flex flex-col gap-1 border-b border-border pb-4">
               <dt className="text-muted-foreground">Description</dt>
               <dd className="leading-5 text-foreground">
@@ -182,7 +183,7 @@ export default async function CategoryDetailPage({
             <p className="mt-3 text-3xl font-semibold tracking-[-0.5px] tabular-nums">
               {formatCurrency(category.fineAmount)}
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+            <p className="mt-1 text-xs leading-4 text-muted-foreground">
               Appliqué aux nouvelles infractions uniquement.
             </p>
           </article>
@@ -199,7 +200,7 @@ export default async function CategoryDetailPage({
             <p className="mt-3 text-3xl font-semibold tracking-[-0.5px] tabular-nums">
               {formatNumber(category.violationCount)}
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+            <p className="mt-1 text-xs leading-4 text-muted-foreground">
               Suppression impossible si l&apos;historique est non vide.
             </p>
           </article>
@@ -210,7 +211,7 @@ export default async function CategoryDetailPage({
         <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-sm font-semibold">Dernières infractions</h2>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Les montants affichés proviennent de l&apos;instantané historique,
               pas du tarif courant.
             </p>
@@ -228,22 +229,22 @@ export default async function CategoryDetailPage({
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Référence
                 </TableHead>
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Conducteur
                 </TableHead>
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Véhicule
                 </TableHead>
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Date
                 </TableHead>
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Montant figé
                 </TableHead>
-                <TableHead className="h-8 px-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-2 text-xs font-semibold tracking-wide text-white uppercase">
                   Statut
                 </TableHead>
               </TableRow>
@@ -251,13 +252,13 @@ export default async function CategoryDetailPage({
             <TableBody>
               {category.recentViolations.map((violation) => (
                 <TableRow key={violation.id} className="border-border">
-                  <TableCell className="px-2 py-2.5 font-mono text-[11px] font-medium">
+                  <TableCell className="px-2 py-2.5 font-mono text-xs font-medium">
                     {violation.referenceNumber}
                   </TableCell>
                   <TableCell className="px-2 py-2.5 text-xs">
                     {violation.driverName}
                   </TableCell>
-                  <TableCell className="px-2 py-2.5 font-mono text-[11px] text-muted-foreground">
+                  <TableCell className="px-2 py-2.5 font-mono text-xs text-muted-foreground">
                     {violation.plate}
                   </TableCell>
                   <TableCell className="px-2 py-2.5 text-xs text-muted-foreground">
