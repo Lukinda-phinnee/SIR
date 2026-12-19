@@ -25,7 +25,7 @@ export function RecentViolationsTable({
             <th className={headClass}>Conducteur</th>
             <th className={headClass}>Statut</th>
             <th className={`${headClass} text-right`}>Amende</th>
-            <th className={`${headClass} text-right`}>Encaissé</th>
+            <th className={`${headClass} text-right`}>Encaissé simulé</th>
             <th className={`${headClass} text-right`}>Solde</th>
           </tr>
         </thead>

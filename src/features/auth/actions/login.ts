@@ -28,7 +28,7 @@ export async function loginAction(
 
   const existingUser = await prisma.user.findUnique({
     where: { email: parsed.data.email },
-    select: { isActive: true },
+    select: { isActive: true, role: true },
   });
 
   if (existingUser && !existingUser.isActive) {
@@ -38,7 +38,13 @@ export async function loginAction(
     };
   }
 
-  let isDriver = false;
+  // Legacy driver accounts and their sessions remain stored, but can no longer
+  // authenticate into the application after the driver portal is retired.
+  if (existingUser?.role === "DRIVER") {
+    return { error: "Identifiants invalides ou compte inaccessible." };
+  }
+
+  let isFinance = false;
 
   try {
     const result = await auth.api.signInEmail({
@@ -50,14 +56,14 @@ export async function loginAction(
       headers: await headers(),
     });
 
-    isDriver = result.user.role === "DRIVER";
+    isFinance = result.user.role === "FINANCE";
   } catch (error) {
     if (error instanceof APIError) {
       // Message volontairement générique : pas d'énumération de comptes.
       return { error: "Identifiants invalides ou compte inaccessible." };
     }
 
-    console.error("[SIGSIR] Échec de connexion", error);
+    console.error("[VIAROUTE] Échec de connexion", error);
     return {
       error:
         "La connexion est momentanément indisponible. Réessayez dans quelques instants.",
@@ -79,5 +85,5 @@ export async function loginAction(
     });
   }
 
-  redirect(isDriver ? "/espace-conducteur" : "/dashboard");
+  redirect(isFinance ? "/paiements" : "/dashboard");
 }

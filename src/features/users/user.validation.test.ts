@@ -16,6 +16,11 @@ describe("validation des comptes utilisateurs", () => {
     expect(result.success).toBe(true);
   });
 
+  it("autorise l'administrateur à attribuer le rôle Finance", () => {
+    const result = userCreateSchema.safeParse({ ...validInput, role: "FINANCE" });
+    expect(result.success).toBe(true);
+  });
+
   it("refuse un rôle inconnu", () => {
     const result = userCreateSchema.safeParse({
       ...validInput,

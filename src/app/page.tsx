@@ -8,5 +8,5 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  redirect(actor.role === "DRIVER" ? "/espace-conducteur" : "/dashboard");
+  redirect(actor.role === "FINANCE" ? "/paiements" : "/dashboard");
 }

@@ -23,7 +23,6 @@ function revalidatePaymentViews(paymentId?: string, violationId?: string) {
   revalidatePath("/paiements");
   revalidatePath("/dashboard");
   revalidatePath("/infractions");
-  revalidatePath("/espace-conducteur");
   if (paymentId) revalidatePath(`/paiements/${paymentId}`);
   if (violationId) revalidatePath(`/infractions/${violationId}`);
 }

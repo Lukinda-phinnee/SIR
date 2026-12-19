@@ -24,7 +24,7 @@ import { logServerError } from "@/lib/db/errors";
 import { formatDate, formatNumber } from "@/lib/format";
 import { buildListHref } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
-import { ROLE_LABELS } from "@/types/domain";
+import { STORED_USER_ROLE_LABELS } from "@/types/domain";
 import { userListQuerySchema } from "@/features/users/user.validation";
 import { listUsers } from "@/features/users/user.service";
 
@@ -74,7 +74,7 @@ export default async function UsersPage({
       <PageContainer>
         <PageHeader
           title="Utilisateurs"
-          description="Administration des comptes, des rôles et de l'accès à SIGSIR."
+          description="Administration des comptes, des rôles et de l'accès à VIAROUTE."
         />
         <ErrorState
           title="Les utilisateurs n'ont pas pu être chargés"
@@ -155,7 +155,7 @@ export default async function UsersPage({
           description={
             isFiltered
               ? "Modifiez la recherche pour élargir les résultats."
-              : "Créez le premier compte pour donner accès à SIGSIR."
+              : "Créez le premier compte pour donner accès à VIAROUTE."
           }
           action={
             isFiltered ? (
@@ -223,7 +223,7 @@ export default async function UsersPage({
                     {user.email}
                   </TableCell>
                   <TableCell className="px-3 py-3">
-                    <RoleBadge label={ROLE_LABELS[user.role] ?? user.role} />
+                    <RoleBadge label={STORED_USER_ROLE_LABELS[user.role]} />
                   </TableCell>
                   <TableCell className="px-3 py-3">
                     <AccountStatus isActive={user.isActive} />
@@ -245,7 +245,7 @@ export default async function UsersPage({
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+            </Table>
 
           <div className="border-t border-border px-5 py-3">
             <Pagination

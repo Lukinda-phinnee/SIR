@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ShieldAlert } from "lucide-react";
-import { SigsirLogo } from "@/components/brand/sigsir-logo";
+import { ViarouteLogo } from "@/components/brand/viaroute-logo";
 import { Button } from "@/components/ui/button";
 import { getCurrentActor } from "@/lib/auth/guard";
 import { ROLE_LABELS } from "@/types/domain";
@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 
 export default async function AccessDeniedPage() {
   const actor = await getCurrentActor();
-  const homeHref = actor?.role === "DRIVER" ? "/espace-conducteur" : "/dashboard";
+  const homeHref = actor?.role === "FINANCE" ? "/paiements" : "/dashboard";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <section className="flex w-full flex-col items-center gap-5 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
-        <SigsirLogo size={40} />
+        <ViarouteLogo size={40} />
         <div className="flex size-11 items-center justify-center rounded-full bg-critical-container text-on-critical-container">
           <ShieldAlert className="size-5" aria-hidden="true" />
         </div>

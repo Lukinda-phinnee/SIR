@@ -37,7 +37,6 @@ import type {
   PaymentRefundInput,
 } from "@/features/payments/payment.validation";
 import { paymentCreateSchema } from "@/features/payments/payment.validation";
-import { getDriverPortalData } from "@/features/drivers/driver-portal.service";
 import { recordActivityInTransaction } from "@/lib/audit";
 import { paymentListQuerySchema } from "@/features/payments/payment.validation";
 
@@ -52,8 +51,8 @@ describe.skipIf(!hasTestDatabase)(
 
     let admin: Actor;
     let officer: Actor;
-    let officerTwo: Actor;
-    let driverActor: Actor;
+    let finance: Actor;
+    let financeTwo: Actor;
     let category: { id: string };
     let driver: { id: string };
     let vehicle: { id: string; registrationNumber: string };
@@ -62,7 +61,7 @@ describe.skipIf(!hasTestDatabase)(
     let violationCounter = 0;
 
     async function createActor(
-      role: "ADMIN" | "OFFICER" | "DRIVER",
+      role: "ADMIN" | "OFFICER" | "FINANCE",
       label: string,
     ): Promise<Actor> {
       const id = `pay-${role.toLowerCase()}-${suffix}-${label}`;
@@ -85,7 +84,6 @@ describe.skipIf(!hasTestDatabase)(
         email: `${id.toLowerCase()}@sigsir.test`,
         role,
         isActive: true,
-        driverId: null,
       };
     }
 
@@ -152,13 +150,12 @@ describe.skipIf(!hasTestDatabase)(
       await prisma.$connect();
       admin = await createActor("ADMIN", "Admin");
       officer = await createActor("OFFICER", "Agent");
-      officerTwo = await createActor("OFFICER", "AgentDeux");
-      driverActor = await createActor("DRIVER", "Conducteur");
+      finance = await createActor("FINANCE", "Finance");
+      financeTwo = await createActor("FINANCE", "FinanceDeux");
 
       driver = await prisma.driver.create({
         data: {
           id: `pay-driver-${suffix}`,
-          userId: driverActor.id,
           firstName: "Amina",
           lastName: `Paiement${suffix}`,
           driverLicenseNumber: `PAY-${suffix}`,
@@ -166,7 +163,6 @@ describe.skipIf(!hasTestDatabase)(
         },
         select: { id: true },
       });
-      driverActor = { ...driverActor, driverId: driver.id };
 
       otherDriver = await prisma.driver.create({
         data: {
@@ -187,7 +183,8 @@ describe.skipIf(!hasTestDatabase)(
           model: "Corolla",
           color: "Gris",
           vehicleType: "CAR",
-          driverId: driver.id,
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         },
         select: { id: true, registrationNumber: true },
       });
@@ -200,7 +197,8 @@ describe.skipIf(!hasTestDatabase)(
           model: "Civic",
           color: "Blanc",
           vehicleType: "CAR",
-          driverId: otherDriver.id,
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         },
         select: { id: true },
       });
@@ -254,7 +252,7 @@ describe.skipIf(!hasTestDatabase)(
       const violation = await createViolation();
       const input = paymentInput(violation.referenceNumber, "100.00");
 
-      const result = await registerPayment(officer, input);
+      const result = await registerPayment(finance, input);
       expect(result.created).toBe(true);
       expect(result.violationId).toBe(violation.id);
 
@@ -265,7 +263,7 @@ describe.skipIf(!hasTestDatabase)(
       expect(payment.paymentReference).toMatch(/^PAY-\d{4}-[0-9A-F]{10}$/);
       expect(payment.amount.toFixed(2)).toBe("100.00");
       expect(payment.status).toBe("COMPLETED");
-      expect(payment.recordedById).toBe(officer.id);
+      expect(payment.recordedById).toBe(finance.id);
       expect(payment.violation.status).toBe("PAID");
 
       const detail = await getPaymentDetails(admin, result.id);
@@ -276,7 +274,7 @@ describe.skipIf(!hasTestDatabase)(
         where: {
           action: "PAYMENT_CREATED",
           entityId: result.id,
-          userId: officer.id,
+          userId: finance.id,
         },
       });
       expect(audit).not.toBeNull();
@@ -286,7 +284,7 @@ describe.skipIf(!hasTestDatabase)(
       const violation = await createViolation();
 
       const first = await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "40.00"),
       );
       let stored = await prisma.violation.findUniqueOrThrow({
@@ -303,7 +301,7 @@ describe.skipIf(!hasTestDatabase)(
       expect(preview.canPay).toBe(true);
 
       await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "60.00"),
       );
       stored = await prisma.violation.findUniqueOrThrow({
@@ -351,14 +349,14 @@ describe.skipIf(!hasTestDatabase)(
 
       await expect(
         registerPayment(
-          officer,
+          finance,
           paymentInput(violation.referenceNumber, "-1.00"),
         ),
       ).rejects.toBeInstanceOf(BusinessRuleError);
 
       await expect(
         registerPayment(
-          officer,
+          finance,
           paymentInput(violation.referenceNumber, "100.01"),
         ),
       ).rejects.toBeInstanceOf(BusinessRuleError);
@@ -374,14 +372,14 @@ describe.skipIf(!hasTestDatabase)(
 
       await expect(
         registerPayment(
-          officer,
+          finance,
           paymentInput(cancelled.referenceNumber, "10.00"),
         ),
       ).rejects.toBeInstanceOf(BusinessRuleError);
 
       await expect(
         registerPayment(
-          officer,
+          finance,
           paymentInput(disputed.referenceNumber, "10.00"),
         ),
       ).rejects.toThrow(/contestée/i);
@@ -402,8 +400,8 @@ describe.skipIf(!hasTestDatabase)(
       const violation = await createViolation();
       const input = paymentInput(violation.referenceNumber, "25.00");
 
-      const first = await registerPayment(officer, input);
-      const second = await registerPayment(officer, input);
+      const first = await registerPayment(finance, input);
+      const second = await registerPayment(finance, input);
 
       expect(second.id).toBe(first.id);
       expect(second.created).toBe(false);
@@ -419,11 +417,11 @@ describe.skipIf(!hasTestDatabase)(
 
       const results = await Promise.allSettled([
         registerPayment(
-          officer,
+          finance,
           paymentInput(violation.referenceNumber, "80.00"),
         ),
         registerPayment(
-          officerTwo,
+          financeTwo,
           paymentInput(violation.referenceNumber, "80.00"),
         ),
       ]);
@@ -462,7 +460,7 @@ describe.skipIf(!hasTestDatabase)(
 
       for (const amount of ["33.33", "33.33", "33.34"]) {
         await registerPayment(
-          officer,
+          finance,
           paymentInput(violation.referenceNumber, amount),
         );
       }
@@ -486,7 +484,7 @@ describe.skipIf(!hasTestDatabase)(
     it("protège la référence de paiement par une contrainte unique PostgreSQL", async () => {
       const violation = await createViolation();
       const result = await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "10.00"),
       );
       const existing = await prisma.payment.findUniqueOrThrow({
@@ -508,45 +506,29 @@ describe.skipIf(!hasTestDatabase)(
       ).rejects.toMatchObject({ code: "P2002" });
     });
 
-    it("interdit au rôle DRIVER l'accès au registre et l'enregistrement", async () => {
+    it("interdit aux officiers l'accès au registre et l'enregistrement des paiements", async () => {
       const violation = await createViolation();
 
       await expect(
         registerPayment(
-          driverActor,
+          officer,
           paymentInput(violation.referenceNumber, "10.00"),
         ),
       ).rejects.toBeInstanceOf(AuthorizationError);
 
       await expect(
-        listPayments(driverActor, paymentListQuerySchema.parse({})),
+        listPayments(officer, paymentListQuerySchema.parse({})),
       ).rejects.toBeInstanceOf(AuthorizationError);
 
       await expect(
-        refundPayment(driverActor, refundInput("payment-inexistant")),
+        refundPayment(officer, refundInput("payment-inexistant")),
       ).rejects.toBeInstanceOf(AuthorizationError);
-    });
-
-    it("limite le portail conducteur aux infractions de son propre dossier", async () => {
-      const own = await createViolation();
-      const other = await createViolation({
-        driverId: otherDriver.id,
-        vehicleId: otherVehicle.id,
-      });
-
-      const portal = await getDriverPortalData(driverActor);
-      expect(portal).not.toBeNull();
-      const references = portal?.violations.map(
-        (violation) => violation.referenceNumber,
-      );
-      expect(references).toContain(own.referenceNumber);
-      expect(references).not.toContain(other.referenceNumber);
     });
 
     it("filtre le registre par référence, méthode, statut et recherche conducteur", async () => {
       const violation = await createViolation();
       const created = await registerPayment(
-        officer,
+        finance,
         paymentInput(violation.referenceNumber, "20.00", {
           paymentMethod: "MOBILE_MONEY",
           notes: "Référence opérateur TEST-001",
@@ -596,7 +578,7 @@ describe.skipIf(!hasTestDatabase)(
     it("rembourse un paiement total, restaure le solde et conserve l'original", async () => {
       const violation = await createViolation();
       const created = await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "100.00"),
       );
       const before = await prisma.payment.findUniqueOrThrow({
@@ -648,7 +630,7 @@ describe.skipIf(!hasTestDatabase)(
       expect(audit).not.toBeNull();
 
       await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "100.00"),
       );
       expect(
@@ -664,7 +646,7 @@ describe.skipIf(!hasTestDatabase)(
     it("refuse un remboursement par un agent et un second remboursement distinct", async () => {
       const violation = await createViolation();
       const created = await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "30.00"),
       );
 
@@ -686,7 +668,7 @@ describe.skipIf(!hasTestDatabase)(
         new Error("Simulation d'échec du journal d'audit paiement"),
       );
 
-      await expect(registerPayment(officer, input)).rejects.toThrow(
+      await expect(registerPayment(finance, input)).rejects.toThrow(
         /journal d'audit/i,
       );
 
@@ -705,7 +687,7 @@ describe.skipIf(!hasTestDatabase)(
     it("annule le remboursement si le journal d'audit échoue", async () => {
       const violation = await createViolation();
       const created = await registerPayment(
-        officer,
+          finance,
         paymentInput(violation.referenceNumber, "40.00"),
       );
 

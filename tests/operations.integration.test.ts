@@ -21,14 +21,19 @@ import {
 import {
   createDriver,
   getDriverDetails,
-  linkDriverAccount,
   listDrivers,
   updateDriver,
 } from "@/features/drivers/driver.service";
 import {
   createVehicle,
+  getVehicleDetails,
   listVehicles,
+  updateVehicle,
 } from "@/features/vehicles/vehicle.service";
+import {
+  lookupVehicleByPlate,
+  searchVehiclesByPlate,
+} from "@/features/vehicles/vehicle-lookup";
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 
@@ -41,12 +46,12 @@ describe.skipIf(!hasTestDatabase)(
 
     let admin: Actor;
     let officer: Actor;
-    let driverActor: Actor;
+    let finance: Actor;
     let adminUser: { id: string };
     let officerUser: { id: string };
 
     async function createUser(input: {
-      role: "ADMIN" | "OFFICER" | "DRIVER";
+      role: "ADMIN" | "OFFICER" | "FINANCE";
       firstName: string;
       lastName: string;
     }) {
@@ -79,10 +84,10 @@ describe.skipIf(!hasTestDatabase)(
         firstName: "Agent",
         lastName: "Opérations",
       });
-      const driverAccount = await createUser({
-        role: "DRIVER",
-        firstName: "Conducteur",
-        lastName: "Test",
+      const financeUser = await createUser({
+        role: "FINANCE",
+        firstName: "Finance",
+        lastName: "Opérations",
       });
 
       admin = {
@@ -92,7 +97,6 @@ describe.skipIf(!hasTestDatabase)(
         email: `${adminUser.id}@sigsir.test`,
         role: "ADMIN",
         isActive: true,
-        driverId: null,
       };
       officer = {
         id: officerUser.id,
@@ -101,16 +105,14 @@ describe.skipIf(!hasTestDatabase)(
         email: `${officerUser.id}@sigsir.test`,
         role: "OFFICER",
         isActive: true,
-        driverId: null,
       };
-      driverActor = {
-        id: driverAccount.id,
-        firstName: "Conducteur",
-        lastName: "Test",
-        email: `${driverAccount.id}@sigsir.test`,
-        role: "DRIVER",
+      finance = {
+        id: financeUser.id,
+        firstName: "Finance",
+        lastName: "Opérations",
+        email: `${financeUser.id}@sigsir.test`,
+        role: "FINANCE",
         isActive: true,
-        driverId: null,
       };
     });
 
@@ -264,7 +266,7 @@ describe.skipIf(!hasTestDatabase)(
       expect(details?.address).toBe("Kolwezi");
     });
 
-    it("lie un compte portail existant et refuse les doubles liaisons", async () => {
+    it("conserve un dossier conducteur sans compte applicatif", async () => {
       const driverA = await createDriver(admin, {
         firstName: "Sarah",
         lastName: `Liaison${suffix}`,
@@ -273,58 +275,10 @@ describe.skipIf(!hasTestDatabase)(
         address: null,
         dateOfBirth: null,
       });
-      const driverB = await createDriver(admin, {
-        firstName: "Sarah",
-        lastName: `LiaisonB${suffix}`,
-        driverLicenseNumber: `LNK-B-${licenceSuffix}`,
-        phone: "+243 81 333 44 56",
-        address: null,
-        dateOfBirth: null,
-      });
-
-      const linkedUser = await createUser({
-        role: "DRIVER",
-        firstName: "Sarah",
-        lastName: "Portail",
-      });
-
-      await linkDriverAccount(
-        admin,
-        driverA.id,
-        `${linkedUser.id}@sigsir.test`,
-      );
-
-      const linkedDetails = await getDriverDetails(admin, driverA.id);
-      expect(linkedDetails?.account?.id).toBe(linkedUser.id);
-
-      await expect(
-        linkDriverAccount(admin, driverA.id, `${linkedUser.id}@sigsir.test`),
-      ).rejects.toBeInstanceOf(BusinessRuleError);
-
-      await expect(
-        linkDriverAccount(admin, driverB.id, `${linkedUser.id}@sigsir.test`),
-      ).rejects.toBeInstanceOf(ConflictError);
-
-      const audit = await prisma.activityLog.findFirst({
-        where: {
-          action: "DRIVER_ACCOUNT_LINKED",
-          entityId: driverA.id,
-          userId: admin.id,
-        },
-      });
-      expect(audit).not.toBeNull();
+      expect((await getDriverDetails(admin, driverA.id))?.account).toBeNull();
     });
 
-    it("crée un véhicule valide, refuse un doublon et un conducteur inexistant", async () => {
-      const driver = await createDriver(admin, {
-        firstName: "Jean",
-        lastName: `Véhicule${suffix}`,
-        driverLicenseNumber: `VEH-${licenceSuffix}`,
-        phone: "+243 81 444 55 66",
-        address: null,
-        dateOfBirth: null,
-      });
-
+    it("crée un véhicule au nom de son propriétaire et refuse un doublon", async () => {
       const registration = `TST ${licenceSuffix}`;
       const result = await createVehicle(admin, {
         registrationNumber: registration,
@@ -332,16 +286,31 @@ describe.skipIf(!hasTestDatabase)(
         model: "Corolla",
         color: "Gris",
         vehicleType: "CAR",
-        driverId: driver.id,
+        ownerName: "Test Owner",
+        ownerPhone: "+243 81 000 00 00",
       });
 
       const search = await listVehicles(admin, {
         q: registration,
         type: "CAR",
-        conducteur: driver.id,
+        proprietaire: "Test Owner",
         page: 1,
       });
       expect(search.items.some((item) => item.id === result.id)).toBe(true);
+
+      const exact = await lookupVehicleByPlate(
+        admin,
+        `  tst   ${licenceSuffix.toLowerCase()}  `,
+      );
+      expect(exact?.id).toBe(result.id);
+      expect(
+        (await lookupVehicleByPlate(admin, registration.toLowerCase()))?.id,
+      ).toBe(result.id);
+
+      const partial = await searchVehiclesByPlate(admin, licenceSuffix);
+      expect(partial.some((item) => item.id === result.id && item.matchType === "partial")).toBe(true);
+      expect(await lookupVehicleByPlate(admin, "   ")).toBeNull();
+      expect(await searchVehiclesByPlate(admin, "   ")).toEqual([]);
 
       await expect(
         createVehicle(admin, {
@@ -350,20 +319,10 @@ describe.skipIf(!hasTestDatabase)(
           model: "Civic",
           color: "Blanc",
           vehicleType: "CAR",
-          driverId: driver.id,
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         }),
       ).rejects.toBeInstanceOf(ConflictError);
-
-      await expect(
-        createVehicle(admin, {
-          registrationNumber: `INV ${licenceSuffix}`,
-          make: "Honda",
-          model: "Civic",
-          color: "Blanc",
-          vehicleType: "CAR",
-          driverId: "conducteur-inexistant",
-        }),
-      ).rejects.toBeInstanceOf(BusinessRuleError);
 
       const audit = await prisma.activityLog.findFirst({
         where: {
@@ -395,7 +354,8 @@ describe.skipIf(!hasTestDatabase)(
         model: "Civic",
         color: "Noir",
         vehicleType: "CAR",
-        driverId: driver.id,
+        ownerName: "Test Owner",
+        ownerPhone: "+243 81 000 00 00",
       });
 
       const violation = await prisma.violation.create({
@@ -439,23 +399,40 @@ describe.skipIf(!hasTestDatabase)(
       ).rejects.toBeInstanceOf(AuthorizationError);
 
       await expect(
-        listDrivers(driverActor, {
-          q: "",
-          compte: "all",
-          page: 1,
-        }),
-      ).rejects.toBeInstanceOf(AuthorizationError);
-
-      await expect(
-        createVehicle(officer, {
+        createVehicle(finance, {
           registrationNumber: `NO ${licenceSuffix}`,
           make: "Test",
           model: "Test",
           color: "Test",
           vehicleType: "CAR",
-          driverId: "driver-id",
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         }),
       ).rejects.toBeInstanceOf(AuthorizationError);
+    });
+
+    it("refuse la lecture et l'écriture véhicule à FINANCE côté service", async () => {
+      const query = { q: "", type: "all" as const, page: 1 };
+      const input = {
+        registrationNumber: `NO ${licenceSuffix}`,
+        make: "Test",
+        model: "Test",
+        color: "Gris",
+        vehicleType: "CAR" as const,
+        ownerName: "Test Owner",
+        ownerPhone: "+243 81 000 00 00",
+      };
+
+      await expect(listVehicles(finance, query)).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(listVehicles(undefined as unknown as Actor, query)).rejects.toThrow();
+      await expect(
+        listVehicles({ ...admin, role: "DRIVER" } as unknown as Actor, query),
+      ).rejects.toThrow();
+      await expect(getVehicleDetails(finance, "inaccessible")).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(createVehicle(finance, input)).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(updateVehicle(finance, "inaccessible", input)).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(lookupVehicleByPlate(finance, "AB-123-CD")).rejects.toBeInstanceOf(AuthorizationError);
+      await expect(searchVehiclesByPlate(finance, "AB-123-CD")).rejects.toBeInstanceOf(AuthorizationError);
     });
   },
 );

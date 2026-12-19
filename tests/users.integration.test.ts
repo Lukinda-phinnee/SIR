@@ -40,7 +40,7 @@ describe.skipIf(!hasTestDatabase)("gestion des comptes utilisateurs", () => {
   let officer: Actor;
 
   async function createActor(
-    role: "ADMIN" | "OFFICER" | "DRIVER",
+    role: "ADMIN" | "OFFICER",
     label: string,
   ): Promise<Actor> {
     const id = `usr-${role.toLowerCase()}-${suffix}-${label}`;
@@ -64,7 +64,6 @@ describe.skipIf(!hasTestDatabase)("gestion des comptes utilisateurs", () => {
       email,
       role,
       isActive: true,
-      driverId: null,
     };
   }
 
@@ -146,6 +145,18 @@ describe.skipIf(!hasTestDatabase)("gestion des comptes utilisateurs", () => {
       },
     });
     expect(audit).not.toBeNull();
+  });
+
+  it("attribue le rôle Finance par une opération administrateur", async () => {
+    const input = userInput("Finance", { role: "FINANCE" });
+    const created = await createManagedUser(admin, input);
+    createdUserIds.push(created.id);
+
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: created.id },
+      select: { role: true },
+    });
+    expect(stored.role).toBe("FINANCE");
   });
 
   it("refuse un e-mail déjà utilisé, sans tenir compte de la casse", async () => {

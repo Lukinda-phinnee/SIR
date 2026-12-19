@@ -105,14 +105,14 @@
   --chart-5: #16a36a;
 
   --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #17191e;
+  --sidebar: #020617;
+  --sidebar-foreground: #f8fafc;
   --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0ff;
-  --sidebar-accent-foreground: #003ea8;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #60a5fa;
 }
 
 @layer base {

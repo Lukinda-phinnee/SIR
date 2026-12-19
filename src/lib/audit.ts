@@ -25,7 +25,7 @@ export async function recordActivity(input: ActivityInput): Promise<void> {
       },
     });
   } catch (error) {
-    console.error("[SIGSIR] Échec d'écriture du journal d'activité", error);
+    console.error("[VIAROUTE] Échec d'écriture du journal d'activité", error);
   }
 }
 

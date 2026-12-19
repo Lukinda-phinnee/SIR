@@ -34,14 +34,13 @@ export const dynamic = "force-dynamic";
 export default async function ProfilePage() {
   const actor = await requireActor();
   const permissions = getPermissionsForRole(actor.role);
-  const homeHref =
-    actor.role === "DRIVER" ? "/espace-conducteur" : "/dashboard";
+  const homeHref = actor.role === "FINANCE" ? "/paiements" : "/dashboard";
 
   return (
     <PageContainer>
       <PageHeader
         title="Mon profil"
-        description="Informations de votre compte SIGSIR et autorisations effectives, vérifiées côté serveur."
+        description="Informations de votre compte VIAROUTE et autorisations effectives, vérifiées côté serveur."
         actions={
           <Button asChild variant="outline" className="h-9 gap-2 rounded-lg bg-card">
             <Link href={homeHref}>

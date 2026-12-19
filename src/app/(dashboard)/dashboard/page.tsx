@@ -67,7 +67,9 @@ export default async function DashboardPage() {
       <PageContainer>
         <PageHeader
           title={getTitle(actor)}
-          description="Suivi opérationnel des infractions routières et du recouvrement des amendes."
+          description={actor.role === "ADMIN"
+            ? "Suivi des infractions et des encaissements simulés."
+            : "Suivi de vos opérations de constat."}
         />
         <ErrorState
           title="Le tableau de bord n'a pas pu être chargé"
@@ -98,7 +100,9 @@ export default async function DashboardPage() {
     <PageContainer>
       <PageHeader
         title={getTitle(actor)}
-        description={`Suivi opérationnel des infractions routières et du recouvrement des amendes · ${formattedToday}`}
+        description={actor.role === "ADMIN"
+          ? `Suivi des infractions et des encaissements simulés · ${formattedToday}`
+          : `Suivi de vos opérations de constat · ${formattedToday}`}
         actions={
           <Button
             asChild
@@ -135,21 +139,34 @@ export default async function DashboardPage() {
             icon={CarFront}
             href="/vehicules"
           />
-          <MetricCard
-            label="Amendes en attente"
-            value={formatNumber(metrics.pendingFinesCount)}
-            hint={
-              metrics.pendingFinesCount > 0
-                ? `${formatCurrency(metrics.pendingAmount)} à recouvrer`
-                : "Aucun montant en attente"
-            }
-            icon={Clock3}
-            tone="warning"
-            href="/amendes"
-          />
+          {actor.role === "ADMIN" ? (
+            <MetricCard
+              label="Amendes en attente"
+              value={formatNumber(metrics.pendingFinesCount)}
+              hint={
+                metrics.pendingFinesCount > 0
+                  ? `${formatCurrency(metrics.pendingAmount)} à recouvrer`
+                  : "Aucun montant en attente"
+              }
+              icon={Clock3}
+              tone="warning"
+              href="/amendes"
+            />
+          ) : (
+            <MetricCard
+              label="Constats enregistrés aujourd'hui"
+              value={formatNumber(metrics.todayViolations)}
+              hint="Dossiers saisis par votre compte aujourd'hui"
+              icon={Clock3}
+              tone="success"
+              href="/infractions"
+            />
+          )}
         </div>
       </section>
 
+      {actor.role === "ADMIN" ? (
+      <>
       <section aria-label="Recouvrement simulé">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <MetricCard
@@ -250,6 +267,8 @@ export default async function DashboardPage() {
           )}
         </article>
       </section>
+      </>
+      ) : null}
 
       <section
         aria-label="Analytique et infractions récentes"

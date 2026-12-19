@@ -4,7 +4,6 @@ import {
   ClipboardList,
   Gauge,
   History,
-  IdCard,
   ReceiptText,
   Settings,
   Tags,
@@ -78,6 +77,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: BarChart3,
         permission: PERMISSIONS.REPORTS_READ,
       },
+      {
+        label: "Journal d'activités",
+        href: "/activites",
+        icon: History,
+        permission: PERMISSIONS.ACTIVITIES_READ,
+      },
     ],
   },
   {
@@ -90,27 +95,10 @@ const NAV_GROUPS: NavGroup[] = [
         permission: PERMISSIONS.USERS_MANAGE,
       },
       {
-        label: "Journal d'activités",
-        href: "/activites",
-        icon: History,
-        permission: PERMISSIONS.ACTIVITIES_READ,
-      },
-      {
         label: "Paramètres",
         href: "/parametres",
         icon: Settings,
         permission: PERMISSIONS.SETTINGS_MANAGE,
-      },
-    ],
-  },
-  {
-    label: "Espace personnel",
-    items: [
-      {
-        label: "Espace conducteur",
-        href: "/espace-conducteur",
-        icon: IdCard,
-        permission: PERMISSIONS.DRIVER_PORTAL,
       },
     ],
   },

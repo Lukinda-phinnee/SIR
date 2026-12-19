@@ -31,10 +31,9 @@ import type {
 import { generateViolationReference } from "@/features/violations/violation-reference";
 import { calculatePaymentBalance } from "@/features/payments/payment-balance";
 import { listSelectableCategories } from "@/features/violation-categories/category.service";
-import {
-  listVehicleSelectionOptions,
-  type VehicleSelectionOption,
-} from "@/features/vehicles/vehicle.service";
+import type { DriverOption } from "@/features/drivers/driver.service";
+import type { VehicleSelectionOption } from "@/features/vehicles/vehicle.service";
+import { normalizePlate } from "@/features/vehicles/vehicle-utils";
 
 export const ALLOWED_VIOLATION_TRANSITIONS: Record<
   ViolationStatus,
@@ -72,7 +71,7 @@ export type ViolationListItem = {
   id: string;
   referenceNumber: string;
   driverName: string;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   vehicleRegistration: string;
   categoryName: string;
   violationDate: Date;
@@ -112,7 +111,7 @@ export type ViolationDetails = {
   driver: {
     id: string;
     name: string;
-    driverLicenseNumber: string;
+    driverLicenseNumber: string | null;
     phone: string;
     address: string | null;
     accountEmail: string | null;
@@ -133,6 +132,7 @@ export type ViolationDetails = {
   violationDate: Date;
   location: string;
   description: string | null;
+  evidencePhotoData: string[];
   fineAmountSnapshot: string;
   status: ViolationStatus;
   cancellationReason: string | null;
@@ -165,7 +165,9 @@ export type ViolationDetails = {
 };
 
 export type ViolationFormOptions = {
+  drivers: DriverOption[];
   vehicles: VehicleSelectionOption[];
+  vehicleCount: number;
   categories: {
     id: string;
     name: string;
@@ -177,7 +179,7 @@ export type ViolationFormOptions = {
 function driverDisplayName(driver: {
   firstName: string | null;
   lastName: string | null;
-  driverLicenseNumber: string;
+    driverLicenseNumber: string | null;
   user: { firstName: string; lastName: string } | null;
 }): string {
   if (driver.user) {
@@ -186,7 +188,9 @@ function driverDisplayName(driver: {
   if (driver.firstName || driver.lastName) {
     return `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim();
   }
-  return `Conducteur ${driver.driverLicenseNumber}`;
+  return driver.driverLicenseNumber
+    ? `Conducteur ${driver.driverLicenseNumber}`
+    : "Conducteur non référencé";
 }
 
 function buildViolationWhere(query: ViolationListQuery): Prisma.ViolationWhereInput {
@@ -291,7 +295,10 @@ export async function getViolationListFilterOptions(
       select: { id: true, name: true },
     }),
     prisma.user.findMany({
-      where: { role: { in: ["ADMIN", "OFFICER"] } },
+      where:
+        actor.role === "OFFICER"
+          ? { id: actor.id }
+          : { role: { in: ["ADMIN", "OFFICER"] } },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       select: { id: true, firstName: true, lastName: true },
     }),
@@ -322,7 +329,12 @@ export async function listViolations(
     }
   }
 
-  const where = buildViolationWhere(query);
+  const where: Prisma.ViolationWhereInput = {
+    AND: [
+      buildViolationWhere(query),
+      ...(actor.role === "OFFICER" ? [{ officerId: actor.id }] : []),
+    ],
+  };
   const total = await prisma.violation.count({ where });
   const pagination = getPaginationMeta(total, query.page);
   const rows = await prisma.violation.findMany({
@@ -370,9 +382,12 @@ export async function listViolations(
       fineAmount: violation.fineAmountSnapshot.toFixed(2),
       status: violation.status as ViolationStatus,
       officerName: `${violation.officer.firstName} ${violation.officer.lastName}`.trim(),
-      paymentStatus:
-        (violation.payments[0]?.status as PaymentStatus | undefined) ?? null,
-      paymentReference: violation.payments[0]?.paymentReference ?? null,
+      paymentStatus: hasPermission(actor.role, PERMISSIONS.PAYMENTS_READ)
+        ? (violation.payments[0]?.status as PaymentStatus | undefined) ?? null
+        : null,
+      paymentReference: hasPermission(actor.role, PERMISSIONS.PAYMENTS_READ)
+        ? violation.payments[0]?.paymentReference ?? null
+        : null,
       createdAt: violation.createdAt,
     })),
     total,
@@ -391,10 +406,12 @@ export async function getViolationDetails(
     where: { id: violationId },
     select: {
       id: true,
+      officerId: true,
       referenceNumber: true,
       violationDate: true,
       location: true,
       description: true,
+      evidencePhotoData: true,
       fineAmountSnapshot: true,
       status: true,
       cancellationReason: true,
@@ -443,6 +460,7 @@ export async function getViolationDetails(
   });
 
   if (!violation) return null;
+  if (actor.role === "OFFICER" && violation.officerId !== actor.id) return null;
 
   const activity = await prisma.activityLog.findMany({
     where: { entityType: "Violation", entityId: violationId },
@@ -456,14 +474,16 @@ export async function getViolationDetails(
     },
   });
 
-  const payments = violation.payments.map((payment) => ({
+  const payments = hasPermission(actor.role, PERMISSIONS.PAYMENTS_READ)
+    ? violation.payments.map((payment) => ({
     id: payment.id,
     reference: payment.paymentReference,
     amount: payment.amount.toFixed(2),
     method: payment.paymentMethod as PaymentMethod,
     status: payment.status as PaymentStatus,
     paymentDate: payment.paymentDate,
-  }));
+      }))
+    : [];
   const balance = calculatePaymentBalance(
     violation.fineAmountSnapshot,
     violation.payments,
@@ -502,6 +522,7 @@ export async function getViolationDetails(
     violationDate: violation.violationDate,
     location: violation.location,
     description: violation.description,
+    evidencePhotoData: violation.evidencePhotoData,
     fineAmountSnapshot: violation.fineAmountSnapshot.toFixed(2),
     status: violation.status as ViolationStatus,
     cancellationReason: violation.cancellationReason,
@@ -528,17 +549,93 @@ export async function getViolationDetails(
   };
 }
 
+export async function searchDriversForViolation(query: string): Promise<DriverOption[]> {
+  const term = query.trim();
+  if (term.length < 2) return [];
+
+  const drivers = await prisma.driver.findMany({
+    where: {
+      OR: [
+        { firstName: { contains: term, mode: "insensitive" } },
+        { lastName: { contains: term, mode: "insensitive" } },
+        { driverLicenseNumber: { contains: term, mode: "insensitive" } },
+        { phone: { contains: term, mode: "insensitive" } },
+        { nationalIdNumber: { contains: term, mode: "insensitive" } },
+        { user: { is: { OR: [
+          { firstName: { contains: term, mode: "insensitive" } },
+          { lastName: { contains: term, mode: "insensitive" } },
+        ] } } },
+      ],
+    },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    take: 8,
+    select: {
+      id: true, firstName: true, lastName: true, driverLicenseNumber: true, phone: true,
+      user: { select: { firstName: true, lastName: true } },
+    },
+  });
+
+  return drivers.map((driver) => ({
+    id: driver.id,
+    label: driver.user
+      ? `${driver.user.firstName} ${driver.user.lastName}`.trim()
+      : `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim() || `Conducteur ${driver.driverLicenseNumber ?? "non référencé"}`,
+    driverLicenseNumber: driver.driverLicenseNumber,
+    phone: driver.phone,
+  }));
+}
+
 export async function getViolationFormOptions(
   actor: Actor,
+  initialDriverId?: string,
+  initialVehicleId?: string,
 ): Promise<ViolationFormOptions> {
   assertPermission(actor.role, PERMISSIONS.INFRACTIONS_CREATE);
 
-  const [vehicles, categories] = await Promise.all([
-    listVehicleSelectionOptions(actor),
+  const [drivers, vehicles, vehicleCount, categories] = await Promise.all([
+    initialDriverId
+      ? prisma.driver.findUnique({
+          where: { id: initialDriverId },
+          select: { id: true, firstName: true, lastName: true, driverLicenseNumber: true, phone: true, user: { select: { firstName: true, lastName: true } } },
+        }).then((driver) => driver ? [{
+          id: driver.id,
+          label: driver.user ? `${driver.user.firstName} ${driver.user.lastName}`.trim() : `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim() || `Conducteur ${driver.driverLicenseNumber ?? "non référencé"}`,
+          driverLicenseNumber: driver.driverLicenseNumber,
+          phone: driver.phone,
+        }] : [])
+      : Promise.resolve([]),
+    initialVehicleId
+      ? prisma.vehicle.findUnique({
+          where: { id: initialVehicleId },
+          select: { id: true, registrationNumber: true, make: true, model: true, color: true, vehicleType: true, ownerName: true, ownerPhone: true },
+        }).then((vehicle) => vehicle ? [{ ...vehicle, vehicleType: vehicle.vehicleType as VehicleSelectionOption["vehicleType"] }] : [])
+      : Promise.resolve([]),
+    prisma.vehicle.count(),
     listSelectableCategories(actor),
   ]);
 
-  return { vehicles, categories };
+  return { drivers, vehicles, vehicleCount, categories };
+}
+
+export async function searchVehiclesForViolation(query: string): Promise<VehicleSelectionOption[]> {
+  const term = query.trim();
+  if (term.length < 2) return [];
+  const plateTerm = normalizePlate(term);
+
+  const vehicles = await prisma.vehicle.findMany({
+    where: { OR: [
+      { registrationNumber: { contains: plateTerm, mode: "insensitive" } },
+      { make: { contains: term, mode: "insensitive" } },
+      { model: { contains: term, mode: "insensitive" } },
+      { ownerName: { contains: term, mode: "insensitive" } },
+      { ownerPhone: { contains: term, mode: "insensitive" } },
+    ] },
+    orderBy: { registrationNumber: "asc" },
+    take: 8,
+    select: { id: true, registrationNumber: true, make: true, model: true, color: true, vehicleType: true, ownerName: true, ownerPhone: true },
+  });
+
+  return vehicles.map((vehicle) => ({ ...vehicle, vehicleType: vehicle.vehicleType as VehicleSelectionOption["vehicleType"] }));
 }
 
 export async function registerViolation(
@@ -561,22 +658,20 @@ export async function registerViolation(
     return { id: existing.id, created: false };
   }
 
-  const [vehicle, category] = await Promise.all([
-    prisma.vehicle.findUnique({
-      where: { id: input.vehicleId },
+  const [existingDriver, vehicle, category] = await Promise.all([
+    input.driverId ? prisma.driver.findUnique({
+      where: { id: input.driverId },
       select: {
         id: true,
-        driverId: true,
-        registrationNumber: true,
-        driver: {
-          select: {
-            firstName: true,
-            lastName: true,
-            driverLicenseNumber: true,
-            user: { select: { firstName: true, lastName: true } },
-          },
-        },
+        firstName: true,
+        lastName: true,
+        driverLicenseNumber: true,
+        user: { select: { firstName: true, lastName: true } },
       },
+    }) : Promise.resolve(null),
+    prisma.vehicle.findUnique({
+      where: { id: input.vehicleId },
+      select: { id: true, registrationNumber: true },
     }),
     prisma.violationCategory.findUnique({
       where: { id: input.categoryId },
@@ -586,6 +681,9 @@ export async function registerViolation(
 
   if (!vehicle) {
     throw new BusinessRuleError("Le véhicule sélectionné n'existe pas.");
+  }
+  if (input.driverId && !existingDriver) {
+    throw new BusinessRuleError("Le conducteur sélectionné n'existe pas.");
   }
   if (!category || !category.isActive) {
     throw new BusinessRuleError(
@@ -608,17 +706,33 @@ export async function registerViolation(
 
     try {
       const result = await prisma.$transaction(async (tx) => {
+        const driver = existingDriver ?? await tx.driver.create({
+          data: {
+            firstName: input.driverFirstName ?? null,
+            lastName: input.driverLastName ?? null,
+            phone: input.driverPhone ?? "",
+            driverLicenseNumber: input.driverLicenseNumber || null,
+          },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            driverLicenseNumber: true,
+            user: { select: { firstName: true, lastName: true } },
+          },
+        });
         const violation = await tx.violation.create({
           data: {
             referenceNumber,
             idempotencyKey: input.idempotencyKey,
-            driverId: vehicle.driverId,
+            driverId: driver.id,
             vehicleId: vehicle.id,
             categoryId: category.id,
             officerId: actor.id,
             violationDate,
             location: input.location,
             description: input.description,
+            evidencePhotoData: input.evidencePhotoData ?? [],
             fineAmountSnapshot: category.fineAmount,
             status: "PENDING",
           },
@@ -630,7 +744,7 @@ export async function registerViolation(
           action: "VIOLATION_CREATED",
           entityType: "Violation",
           entityId: violation.id,
-          description: `Enregistrement de l'infraction ${violation.referenceNumber} pour ${driverDisplayName(vehicle.driver)} (${vehicle.registrationNumber}).`,
+          description: `Enregistrement de l'infraction ${violation.referenceNumber} pour ${driverDisplayName(driver)} (${vehicle.registrationNumber}).`,
         });
 
         return { id: violation.id, created: true as const };

@@ -23,7 +23,7 @@ import { logServerError } from "@/lib/db/errors";
 import { formatDate, formatNumber } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
-import { ROLE_LABELS } from "@/types/domain";
+import { STORED_USER_ROLE_LABELS } from "@/types/domain";
 import {
   type UserDetails,
   getUserDetails,
@@ -165,7 +165,7 @@ export default async function UserDetailPage({
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <RoleBadge label={ROLE_LABELS[user.role]} />
+        <RoleBadge label={STORED_USER_ROLE_LABELS[user.role]} />
         <AccountStatus isActive={user.isActive} />
         <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <CalendarDays className="size-3.5" aria-hidden="true" />
@@ -201,6 +201,16 @@ export default async function UserDetailPage({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
+          {user.role === "DRIVER" ? (
+            <section className="rounded-xl border border-warning/30 bg-warning-container p-5 text-sm text-on-warning-container">
+              <h2 className="font-semibold">Compte conducteur historique</h2>
+              <p className="mt-2 text-xs leading-5">
+                Le compte et ses sessions sont conservés, mais la connexion
+                applicative est désactivée. Il n&apos;est pas possible de le
+                convertir en compte interne depuis cet écran.
+              </p>
+            </section>
+          ) : (
           <UserEditForm
             userId={user.id}
             firstName={user.firstName}
@@ -209,6 +219,7 @@ export default async function UserDetailPage({
             role={user.role}
             isSelf={isSelf}
           />
+          )}
         </div>
 
         <aside className="flex flex-col gap-4">
@@ -246,7 +257,7 @@ export default async function UserDetailPage({
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-[11px] text-muted-foreground">Rôle</dt>
                 <dd className="text-[11px] font-medium">
-                  {ROLE_LABELS[user.role]}
+                  {STORED_USER_ROLE_LABELS[user.role]}
                 </dd>
               </div>
             </dl>

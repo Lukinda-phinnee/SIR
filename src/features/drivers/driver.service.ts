@@ -3,11 +3,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { recordActivityInTransaction } from "@/lib/audit";
-import {
-  BusinessRuleError,
-  ConflictError,
-  NotFoundError,
-} from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions";
 import {
   DEFAULT_PAGE_SIZE,
@@ -35,7 +31,7 @@ export type DriverListItem = {
   id: string;
   firstName: string;
   lastName: string;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   phone: string;
   address: string | null;
   dateOfBirth: Date | null;
@@ -78,6 +74,9 @@ export type DriverViolationItem = {
 };
 
 export type DriverDetails = DriverListItem & {
+  nationalIdNumber: string | null;
+  photoData: string | null;
+  idCardPhotoData: string | null;
   vehicles: DriverVehicleItem[];
   violations: DriverViolationItem[];
 };
@@ -85,13 +84,14 @@ export type DriverDetails = DriverListItem & {
 export type DriverOption = {
   id: string;
   label: string;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
+  phone: string;
 };
 
 type DriverWithNames = {
   firstName: string | null;
   lastName: string | null;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   user: { firstName: string; lastName: string } | null;
 };
 
@@ -102,7 +102,9 @@ export function resolveDriverName(driver: DriverWithNames): string {
   if (driver.firstName || driver.lastName) {
     return `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim();
   }
-  return `Conducteur ${driver.driverLicenseNumber}`;
+  return driver.driverLicenseNumber
+    ? `Conducteur ${driver.driverLicenseNumber}`
+    : "Conducteur non référencé";
 }
 
 function driverSearchWhere(q: string): Prisma.DriverWhereInput {
@@ -113,6 +115,7 @@ function driverSearchWhere(q: string): Prisma.DriverWhereInput {
       { firstName: { contains: q, mode: "insensitive" } },
       { lastName: { contains: q, mode: "insensitive" } },
       { driverLicenseNumber: { contains: q, mode: "insensitive" } },
+      { nationalIdNumber: { contains: q, mode: "insensitive" } },
       { phone: { contains: q, mode: "insensitive" } },
       {
         user: {
@@ -173,11 +176,24 @@ export async function listDrivers(
           isActive: true,
         },
       },
-      _count: { select: { vehicles: true, violations: true } },
+      _count: { select: { violations: true } },
     },
   });
 
   const driverIds = rows.map((driver) => driver.id);
+  const drivenVehicleRows = driverIds.length > 0
+    ? await prisma.violation.findMany({
+        where: { driverId: { in: driverIds } },
+        distinct: ["driverId", "vehicleId"],
+        select: { driverId: true, vehicleId: true },
+      })
+    : [];
+  const vehiclesByDriver = new Map<string, Set<string>>();
+  for (const row of drivenVehicleRows) {
+    const vehicles = vehiclesByDriver.get(row.driverId) ?? new Set<string>();
+    vehicles.add(row.vehicleId);
+    vehiclesByDriver.set(row.driverId, vehicles);
+  }
   const pendingRows =
     driverIds.length > 0
       ? await prisma.violation.groupBy({
@@ -217,7 +233,7 @@ export async function listDrivers(
               isActive: driver.user.isActive,
             }
           : null,
-        vehicleCount: driver._count.vehicles,
+        vehicleCount: vehiclesByDriver.get(driver.id)?.size ?? 0,
         violationCount: driver._count.violations,
         pendingCount: pending?.count ?? 0,
         pendingAmount: pending?.amount ?? "0.00",
@@ -241,6 +257,7 @@ export async function getDriverOptions(actor: Actor): Promise<DriverOption[]> {
       firstName: true,
       lastName: true,
       driverLicenseNumber: true,
+      phone: true,
       user: { select: { firstName: true, lastName: true } },
     },
   });
@@ -249,6 +266,7 @@ export async function getDriverOptions(actor: Actor): Promise<DriverOption[]> {
     id: driver.id,
     label: resolveDriverName(driver),
     driverLicenseNumber: driver.driverLicenseNumber,
+    phone: driver.phone,
   }));
 }
 
@@ -265,6 +283,9 @@ export async function getDriverDetails(
       firstName: true,
       lastName: true,
       driverLicenseNumber: true,
+      nationalIdNumber: true,
+      photoData: true,
+      idCardPhotoData: true,
       phone: true,
       address: true,
       dateOfBirth: true,
@@ -277,17 +298,6 @@ export async function getDriverDetails(
           firstName: true,
           lastName: true,
           isActive: true,
-        },
-      },
-      vehicles: {
-        orderBy: { registrationNumber: "asc" },
-        select: {
-          id: true,
-          registrationNumber: true,
-          make: true,
-          model: true,
-          color: true,
-          vehicleType: true,
         },
       },
       violations: {
@@ -313,6 +323,19 @@ export async function getDriverDetails(
 
   if (!driver) return null;
 
+  const drivenVehicles = await prisma.vehicle.findMany({
+    where: { violations: { some: { driverId } } },
+    orderBy: { registrationNumber: "asc" },
+    select: {
+      id: true,
+      registrationNumber: true,
+      make: true,
+      model: true,
+      color: true,
+      vehicleType: true,
+    },
+  });
+
   const pending = driver.violations.filter(
     (violation) => violation.status === "PENDING",
   );
@@ -332,6 +355,9 @@ export async function getDriverDetails(
     firstName: driver.user?.firstName ?? driver.firstName ?? "Conducteur",
     lastName: driver.user?.lastName ?? driver.lastName ?? "",
     driverLicenseNumber: driver.driverLicenseNumber,
+    nationalIdNumber: driver.nationalIdNumber,
+    photoData: driver.photoData,
+    idCardPhotoData: driver.idCardPhotoData,
     phone: driver.phone,
     address: driver.address,
     dateOfBirth: driver.dateOfBirth,
@@ -342,13 +368,13 @@ export async function getDriverDetails(
           isActive: driver.user.isActive,
         }
       : null,
-    vehicleCount: driver.vehicles.length,
+    vehicleCount: drivenVehicles.length,
     violationCount: driver.violations.length,
     pendingCount: pending.length,
     pendingAmount: pendingAmount.toFixed(2),
     createdAt: driver.createdAt,
     updatedAt: driver.updatedAt,
-    vehicles: driver.vehicles,
+    vehicles: drivenVehicles,
     violations: driver.violations.map((violation) => ({
       id: violation.id,
       referenceNumber: violation.referenceNumber,
@@ -401,6 +427,9 @@ export async function createDriver(
           firstName: input.firstName,
           lastName: input.lastName,
           driverLicenseNumber: input.driverLicenseNumber,
+          nationalIdNumber: input.nationalIdNumber,
+          ...(input.photoData ? { photoData: input.photoData } : {}),
+          ...(input.idCardPhotoData ? { idCardPhotoData: input.idCardPhotoData } : {}),
           phone: input.phone,
           address: input.address,
           dateOfBirth: input.dateOfBirth
@@ -451,6 +480,9 @@ export async function updateDriver(
           firstName: input.firstName,
           lastName: input.lastName,
           driverLicenseNumber: input.driverLicenseNumber,
+          nationalIdNumber: input.nationalIdNumber,
+          ...(input.photoData ? { photoData: input.photoData } : {}),
+          ...(input.idCardPhotoData ? { idCardPhotoData: input.idCardPhotoData } : {}),
           phone: input.phone,
           address: input.address,
           dateOfBirth: input.dateOfBirth
@@ -484,77 +516,4 @@ export async function updateDriver(
     }
     throw error;
   }
-}
-
-export async function linkDriverAccount(
-  actor: Actor,
-  driverId: string,
-  email: string,
-): Promise<void> {
-  assertPermission(actor.role, PERMISSIONS.DRIVERS_UPDATE);
-
-  await prisma.$transaction(async (tx) => {
-    const driver = await tx.driver.findUnique({
-      where: { id: driverId },
-      select: { id: true, userId: true, firstName: true, lastName: true },
-    });
-
-    if (!driver) throw new NotFoundError("Conducteur introuvable.");
-    if (driver.userId) {
-      throw new BusinessRuleError(
-        "Ce conducteur est déjà lié à un compte portail.",
-      );
-    }
-
-    const user = await tx.user.findUnique({
-      where: { email },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-        role: true,
-        isActive: true,
-        driver: { select: { id: true } },
-      },
-    });
-
-    if (!user) {
-      throw new BusinessRuleError(
-        "Aucun compte utilisateur ne correspond à cette adresse e-mail.",
-      );
-    }
-    if (user.role !== "DRIVER") {
-      throw new BusinessRuleError(
-        "Seul un compte de rôle Conducteur peut être lié à un dossier conducteur.",
-      );
-    }
-    if (!user.isActive) {
-      throw new BusinessRuleError(
-        "Ce compte portail est désactivé. Réactivez-le avant de le lier.",
-      );
-    }
-    if (user.driver) {
-      throw new ConflictError(
-        "Ce compte portail est déjà lié à un autre dossier conducteur.",
-      );
-    }
-
-    await tx.driver.update({
-      where: { id: driverId },
-      data: {
-        userId: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
-    });
-
-    await recordActivityInTransaction(tx, {
-      userId: actor.id,
-      action: "DRIVER_ACCOUNT_LINKED",
-      entityType: "Driver",
-      entityId: driverId,
-      description: `Liaison du conducteur ${user.firstName} ${user.lastName} au compte ${user.email}.`,
-    });
-  });
 }

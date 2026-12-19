@@ -76,6 +76,12 @@ const violationDetailFields = {
 
 export const violationCreateSchema = z
   .object({
+    driverId: z.string().trim().optional(),
+    driverFirstName: z.string().trim().max(80, "Le prénom est trop long.").optional(),
+    driverLastName: z.string().trim().max(80, "Le nom est trop long.").optional(),
+    driverPhone: z.string().trim().max(25, "Le numéro de téléphone est trop long.").optional(),
+    driverLicenseNumber: z.string().trim().max(30, "Le numéro de permis est trop long.").optional(),
+    evidencePhotoData: z.array(z.string().max(1_500_000)).max(2).optional(),
     vehicleId: z.string().min(1, "Sélectionnez un véhicule."),
     categoryId: z.string().min(1, "Sélectionnez une catégorie."),
     idempotencyKey: z
@@ -86,7 +92,18 @@ export const violationCreateSchema = z
     }),
     ...violationDetailFields,
   })
-  .superRefine(validateDateTime);
+  .superRefine((value, context) => {
+    validateDateTime(value, context);
+    if (!value.driverId) {
+      if (!(value.driverFirstName ?? "").trim() || !(value.driverLastName ?? "").trim()) {
+        context.addIssue({ code: "custom", path: ["driverId"], message: "Choisissez un conducteur ou saisissez ses coordonnées." });
+      }
+      if ((value.driverFirstName ?? "").length < 2) context.addIssue({ code: "custom", path: ["driverFirstName"], message: "Saisissez le prénom du conducteur." });
+      if ((value.driverLastName ?? "").length < 2) context.addIssue({ code: "custom", path: ["driverLastName"], message: "Saisissez le nom du conducteur." });
+      if ((value.driverPhone ?? "").length < 8) context.addIssue({ code: "custom", path: ["driverPhone"], message: "Saisissez un numéro de téléphone valide." });
+      if (value.driverLicenseNumber && !/^[A-Za-z0-9* -]{4,30}$/.test(value.driverLicenseNumber)) context.addIssue({ code: "custom", path: ["driverLicenseNumber"], message: "Vérifiez le numéro de permis." });
+    }
+  });
 
 export const violationEditSchema = z
   .object({

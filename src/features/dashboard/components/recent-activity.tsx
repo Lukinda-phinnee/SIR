@@ -42,7 +42,7 @@ export function RecentActivity({
         <EmptyState
           icon={History}
           title="Aucune activité"
-          description="Le journal d'audit affichera les actions effectuées dans SIGSIR."
+          description="Le journal d'audit affichera les actions effectuées dans VIAROUTE."
           className="flex-1"
         />
       ) : (

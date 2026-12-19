@@ -1,0 +1,27 @@
+.notice {
+  color: #172033;
+}
+
+@media print {
+  :global(body *) {
+    visibility: hidden !important;
+  }
+
+  .notice,
+  .notice * {
+    visibility: visible !important;
+  }
+
+  .notice {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .noPrint {
+    display: none !important;
+  }
+}

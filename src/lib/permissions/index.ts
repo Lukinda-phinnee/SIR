@@ -1,5 +1,5 @@
 import { AuthorizationError } from "@/lib/errors";
-import type { Actor, DriverScope, Role } from "@/types/domain";
+import type { Role } from "@/types/domain";
 
 export const PERMISSIONS = {
   DASHBOARD_VIEW: "dashboard:view",
@@ -30,12 +30,6 @@ export const PERMISSIONS = {
   USERS_MANAGE: "users:manage",
   ACTIVITIES_READ: "activities:read",
   SETTINGS_MANAGE: "settings:manage",
-
-  DRIVER_PORTAL: "driver:portal",
-  PROFILE_READ_SELF: "profile:read:self",
-  INFRACTIONS_READ_SELF: "infractions:read:self",
-  VEHICLES_READ_SELF: "vehicles:read:self",
-  PAYMENTS_READ_SELF: "payments:read:self",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -63,48 +57,29 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   [PERMISSIONS.USERS_MANAGE]: "Gérer les utilisateurs et rôles",
   [PERMISSIONS.ACTIVITIES_READ]: "Consulter le journal d'activités",
   [PERMISSIONS.SETTINGS_MANAGE]: "Gérer les paramètres du système",
-  [PERMISSIONS.DRIVER_PORTAL]: "Accéder à l'espace conducteur",
-  [PERMISSIONS.PROFILE_READ_SELF]: "Consulter son profil",
-  [PERMISSIONS.INFRACTIONS_READ_SELF]: "Consulter ses propres infractions",
-  [PERMISSIONS.VEHICLES_READ_SELF]: "Consulter ses propres véhicules",
-  [PERMISSIONS.PAYMENTS_READ_SELF]: "Consulter ses propres paiements",
 };
 
-const DRIVER_SELF_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
-  PERMISSIONS.DRIVER_PORTAL,
-  PERMISSIONS.PROFILE_READ_SELF,
-  PERMISSIONS.INFRACTIONS_READ_SELF,
-  PERMISSIONS.VEHICLES_READ_SELF,
-  PERMISSIONS.PAYMENTS_READ_SELF,
-]);
-
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
-  // L'administrateur possède tous les droits administratifs, mais pas
-  // l'accès « self » réservé au portail personnel du conducteur.
-  ADMIN: new Set(
-    Object.values(PERMISSIONS).filter(
-      (permission) => !DRIVER_SELF_PERMISSIONS.has(permission),
-    ),
-  ),
+  ADMIN: new Set(Object.values(PERMISSIONS)),
   OFFICER: new Set<Permission>([
     PERMISSIONS.DASHBOARD_VIEW,
     PERMISSIONS.INFRACTIONS_READ,
     PERMISSIONS.INFRACTIONS_CREATE,
     PERMISSIONS.INFRACTIONS_UPDATE,
     PERMISSIONS.DRIVERS_READ,
+    PERMISSIONS.DRIVERS_CREATE,
+    PERMISSIONS.DRIVERS_UPDATE,
     PERMISSIONS.VEHICLES_READ,
+    PERMISSIONS.VEHICLES_CREATE,
+    PERMISSIONS.VEHICLES_UPDATE,
     PERMISSIONS.CATEGORIES_READ,
+    PERMISSIONS.FINES_READ,
+    PERMISSIONS.ACTIVITIES_READ,
+  ]),
+  FINANCE: new Set<Permission>([
     PERMISSIONS.FINES_READ,
     PERMISSIONS.PAYMENTS_READ,
     PERMISSIONS.PAYMENTS_CREATE,
-    // Les rapports et statistiques globales sont réservés aux administrateurs.
-  ]),
-  DRIVER: new Set<Permission>([
-    PERMISSIONS.DRIVER_PORTAL,
-    PERMISSIONS.PROFILE_READ_SELF,
-    PERMISSIONS.INFRACTIONS_READ_SELF,
-    PERMISSIONS.VEHICLES_READ_SELF,
-    PERMISSIONS.PAYMENTS_READ_SELF,
   ]),
 };
 
@@ -123,29 +98,4 @@ export function assertPermission(
   if (!hasPermission(role, permission)) {
     throw new AuthorizationError();
   }
-}
-
-/**
- * Un conducteur n'accède qu'à son propre dossier.
- * Un agent ou un administrateur peut consulter les dossiers opérationnels.
- */
-export function canAccessDriverRecord(
-  actor: Pick<Actor, "id" | "role" | "driverId">,
-  driver: { id: string; userId: string | null },
-): boolean {
-  if (actor.role === "ADMIN") return hasPermission(actor.role, PERMISSIONS.DRIVERS_READ);
-  if (actor.role === "OFFICER") {
-    return hasPermission(actor.role, PERMISSIONS.DRIVERS_READ);
-  }
-
-  return (
-    actor.role === "DRIVER" &&
-    driver.id === actor.driverId &&
-    driver.userId === actor.id
-  );
-}
-
-export function getDriverScope(actor: Actor): DriverScope | null {
-  if (actor.role !== "DRIVER" || !actor.driverId) return null;
-  return { userId: actor.id, driverId: actor.driverId };
 }

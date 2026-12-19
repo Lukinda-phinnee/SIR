@@ -67,7 +67,7 @@ function MetricsGrid({ overview }: { overview: ReportOverview }) {
         icon={ReceiptText}
       />
       <MetricCard
-        label="Montant encaissé"
+        label="Montant simulé encaissé"
         value={formatCurrency(metrics.totalCollected)}
         hint={`${formatNumber(metrics.completedPayments)} paiement${metrics.completedPayments > 1 ? "s" : ""} effectué${metrics.completedPayments > 1 ? "s" : ""}, remboursements exclus`}
         icon={Banknote}
@@ -171,7 +171,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     <PageContainer>
       <PageHeader
         title="Rapports et statistiques"
-        description="Indicateurs consolidés des infractions et du recouvrement, calculés en temps réel à partir de la base."
+        description="Indicateurs consolidés des infractions et des encaissements simulés. Ces montants ne représentent pas des recettes publiques vérifiées."
         actions={
           overview ? (
             <Button

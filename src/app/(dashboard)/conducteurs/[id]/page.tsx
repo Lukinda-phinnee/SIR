@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -38,7 +39,6 @@ import {
 } from "@/lib/format";
 import { VEHICLE_TYPE_LABELS, type VehicleType } from "@/types/domain";
 import { getDriverDetails } from "@/features/drivers/driver.service";
-import { LinkDriverAccountForm } from "@/features/drivers/components/link-account-form";
 
 export const metadata: Metadata = { title: "Détail du conducteur" };
 export const dynamic = "force-dynamic";
@@ -81,8 +81,10 @@ export default async function DriverDetailPage({
       </div>
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white sm:px-5 sm:py-6 [&_h1]:text-white [&_p]:text-slate-200"
+        eyebrow="DOSSIER CONDUCTEUR"
         title={fullName}
-        description="Profil du conducteur, compte portail, véhicules et historique d'infractions."
+        description="Dossier du conducteur, véhicules et historique d'infractions."
         actions={
           canUpdate ? (
             <Button
@@ -153,11 +155,11 @@ export default async function DriverDetailPage({
           <p className="mt-1 text-[10px] text-muted-foreground">
             Somme des infractions en attente
           </p>
-        </article>
-      </section>
+          </article>
+        </section>
 
-      <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <article className={`${cardClass} lg:col-span-2`}>
+      <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-4">
+        <article className={`${cardClass} lg:col-span-3`}>
           <div className="mb-4 flex items-center gap-2">
             <UserRound className="size-4 text-primary" aria-hidden="true" />
             <h2 className="text-sm font-semibold">Informations personnelles</h2>
@@ -165,9 +167,13 @@ export default async function DriverDetailPage({
           <dl className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Numéro de permis</dt>
-              <dd className="font-mono text-[11px] font-medium">
+              <dd className="font-mono text-sm font-semibold">
                 {driver.driverLicenseNumber}
               </dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">Numéro d’identité</dt>
+              <dd className="font-medium">{driver.nationalIdNumber || "Non renseigné"}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -208,10 +214,21 @@ export default async function DriverDetailPage({
           </dl>
         </article>
 
-        <article className={cardClass}>
+        <aside className="flex flex-col gap-4">
+          <article className={`${cardClass} p-3`}>
+            {driver.photoData ? <Image src={driver.photoData} alt={`Photo de ${fullName}`} width={480} height={600} unoptimized className="aspect-[4/5] w-full rounded-lg object-cover" /> : <div className="flex aspect-[4/5] items-center justify-center rounded-lg bg-blue-50 text-5xl font-semibold text-blue-800 dark:bg-slate-900 dark:text-blue-200">{driver.firstName.slice(0,1)}{driver.lastName.slice(0,1)}</div>}
+            <p className="mt-2 text-xs font-medium text-foreground">Portrait du conducteur</p>
+          </article>
+          {driver.idCardPhotoData ? (
+            <article className={`${cardClass} p-3`}>
+              <Image src={driver.idCardPhotoData} alt={`Carte d’identité de ${fullName}`} width={640} height={400} unoptimized className="aspect-[1.6/1] w-full rounded-lg object-cover" />
+              <p className="mt-2 text-xs font-medium text-foreground">Photo de la carte d’identité</p>
+            </article>
+          ) : null}
+          <article className={cardClass}>
           <div className="mb-4 flex items-center gap-2">
             <Mail className="size-4 text-primary" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">Compte portail</h2>
+            <h2 className="text-sm font-semibold">Compte historique</h2>
           </div>
 
           {driver.account ? (
@@ -243,18 +260,18 @@ export default async function DriverDetailPage({
                 </span>
               </div>
               <p className="text-[10px] leading-4 text-muted-foreground">
-                Le compte donne accès à l&apos;espace conducteur et à ses
-                propres données uniquement.
+                Compte historique conservé. La connexion à l&apos;application
+                est désactivée.
               </p>
             </div>
-          ) : canUpdate ? (
-            <LinkDriverAccountForm driverId={driver.id} />
           ) : (
             <p className="text-xs leading-5 text-muted-foreground">
-              Aucun compte portail n&apos;est lié à ce dossier.
+              Aucun compte utilisateur n&apos;est associé. Le dossier conducteur
+              reste consultable indépendamment de toute connexion.
             </p>
           )}
-        </article>
+          </article>
+        </aside>
       </section>
 
       <section className={cardClass}>

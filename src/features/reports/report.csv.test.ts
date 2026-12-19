@@ -119,6 +119,7 @@ describe("buildReportCsv", () => {
       ...REPORT_CSV_HEADERS,
     ]);
     expect(header.split(REPORT_CSV_DELIMITER)).toHaveLength(COLUMN_COUNT);
+    expect(REPORT_CSV_HEADERS).toContain("Encaissé simulé (EUR)");
     expect(totalCells).toHaveLength(COLUMN_COUNT);
     expect(totalCells[0]).toBe("TOTAL — 0 infraction");
     expect(totalCells.slice(-3)).toEqual(["0,00", "0,00", "0,00"]);

@@ -3,7 +3,7 @@ import { AuthTabs } from "@/features/auth/components/auth-tabs";
 import { cn } from "@/lib/utils";
 
 type AuthPanelProps = {
-  activeTab: "login" | "register";
+  activeTab: "login";
   title: string;
   description: string;
   children: ReactNode;

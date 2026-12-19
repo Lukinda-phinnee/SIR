@@ -70,7 +70,7 @@ export function ViolationStatusActions({
             <Button
               type="button"
               variant="outline"
-              className="h-9 gap-2 rounded-lg border-warning/20 bg-card text-on-warning-container hover:bg-warning-container"
+              className="h-10 gap-2 rounded-lg border-amber-200 bg-white text-amber-900 hover:bg-amber-50"
             >
               <MessageSquareWarning className="size-4" aria-hidden="true" />
               Contester
@@ -143,7 +143,7 @@ export function ViolationStatusActions({
             <Button
               type="button"
               variant="outline"
-              className="h-9 gap-2 rounded-lg bg-card"
+              className="h-10 gap-2 rounded-lg border-white/30 bg-white text-blue-800 hover:bg-blue-50 hover:text-blue-900"
             >
               <RotateCcw className="size-4" aria-hidden="true" />
               Clore le litige
@@ -213,7 +213,7 @@ export function ViolationStatusActions({
             <Button
               type="button"
               variant="outline"
-              className="h-9 gap-2 rounded-lg border-critical/20 bg-card text-critical hover:bg-critical-container"
+              className="h-10 gap-2 rounded-lg border-red-200 bg-white text-red-700 hover:bg-red-50"
             >
               <Ban className="size-4" aria-hidden="true" />
               Annuler l&apos;infraction

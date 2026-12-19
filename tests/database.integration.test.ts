@@ -74,7 +74,7 @@ describe.skipIf(!hasTestDatabase)(
           make: "Test",
           model: "Relation",
           color: "Bleu",
-          driverId: ids.driver,
+          legacyDriverId: ids.driver,
         },
       });
 

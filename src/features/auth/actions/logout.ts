@@ -22,7 +22,7 @@ export async function logoutAction(): Promise<void> {
   try {
     await auth.api.signOut({ headers: await headers() });
   } catch (error) {
-    console.error("[SIGSIR] Échec de déconnexion", error);
+    console.error("[VIAROUTE] Échec de déconnexion", error);
   }
 
   redirect("/login");

@@ -12,6 +12,7 @@ import {
 const now = getCurrentLocalDateTime();
 
 const validCreate = {
+  driverId: "driver-1",
   vehicleId: "vehicle-1",
   categoryId: "category-1",
   idempotencyKey: randomUUID(),

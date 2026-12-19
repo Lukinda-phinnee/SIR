@@ -67,7 +67,7 @@ function categoryWhere(query: CategoryListQuery): Prisma.ViolationCategoryWhereI
 function driverDisplayName(driver: {
   firstName: string | null;
   lastName: string | null;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   user: { firstName: string; lastName: string } | null;
 }): string {
   if (driver.user) {
@@ -76,7 +76,7 @@ function driverDisplayName(driver: {
   if (driver.firstName || driver.lastName) {
     return `${driver.firstName ?? ""} ${driver.lastName ?? ""}`.trim();
   }
-  return `Permis ${driver.driverLicenseNumber}`;
+  return driver.driverLicenseNumber ? `Permis ${driver.driverLicenseNumber}` : "Conducteur non référencé";
 }
 
 export async function listCategories(

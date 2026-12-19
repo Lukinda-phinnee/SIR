@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { AUTH_COOKIE_PREFIX } from "@/lib/auth/constants";
 
 /**
  * Vérification optimiste de la présence du cookie de session.
@@ -8,7 +9,7 @@ import { getSessionCookie } from "better-auth/cookies";
  */
 export function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request, {
-    cookiePrefix: "sigsir",
+    cookiePrefix: AUTH_COOKIE_PREFIX,
   });
 
   if (!sessionCookie) {
@@ -30,7 +31,6 @@ export const config = {
     "/utilisateurs/:path*",
     "/activites/:path*",
     "/parametres/:path*",
-    "/espace-conducteur/:path*",
     "/profil/:path*",
   ],
 };

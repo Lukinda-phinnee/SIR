@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { getCurrentLocalDateTime, getLocalDateRange } from "@/lib/date-time";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions";
 import type {
   Actor,
@@ -16,6 +17,7 @@ export type DashboardMetricData = {
   totalViolations: number;
   totalDrivers: number;
   totalVehicles: number;
+  todayViolations: number;
   pendingFinesCount: number;
   pendingAmount: string;
   weeklyViolations: number;
@@ -119,15 +121,19 @@ export async function getDashboardOverview(
 
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const todayRange = getLocalDateRange(getCurrentLocalDateTime(now).date);
   const months = getMonthBuckets(now);
   const firstMonthStart = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (MONTH_COUNT - 1), 1),
   );
+  const ownViolations: Prisma.ViolationWhereInput =
+    actor.role === "OFFICER" ? { officerId: actor.id } : {};
 
   const [
     totalViolations,
     totalDrivers,
     totalVehicles,
+    todayViolations,
     pendingAggregate,
     weeklyViolations,
     recentViolations,
@@ -141,18 +147,32 @@ export async function getDashboardOverview(
     partiallyPaidViolations,
     recentPayments,
   ] = await Promise.all([
-    prisma.violation.count(),
+    prisma.violation.count({ where: ownViolations }),
     prisma.driver.count(),
     prisma.vehicle.count(),
+    prisma.violation.count({
+      where: {
+        AND: [
+          ownViolations,
+          {
+            violationDate: {
+              gte: todayRange?.start ?? now,
+              lt: todayRange?.endExclusive ?? new Date(now.getTime() + 1),
+            },
+          },
+        ],
+      },
+    }),
     prisma.violation.aggregate({
-      where: { status: "PENDING" },
+      where: { AND: [ownViolations, { status: "PENDING" }] },
       _count: { _all: true },
       _sum: { fineAmountSnapshot: true },
     }),
     prisma.violation.count({
-      where: { violationDate: { gte: weekAgo } },
+      where: { AND: [ownViolations, { violationDate: { gte: weekAgo } }] },
     }),
     prisma.violation.findMany({
+      where: ownViolations,
       orderBy: [{ violationDate: "desc" }, { createdAt: "desc" }],
       take: 5,
       select: {
@@ -177,15 +197,17 @@ export async function getDashboardOverview(
       select: {
         id: true,
         name: true,
-        _count: { select: { violations: true } },
+        _count: { select: { violations: { where: ownViolations } } },
       },
       orderBy: { name: "asc" },
     }),
     prisma.violation.groupBy({
       by: ["status"],
+      where: ownViolations,
       _count: { _all: true },
     }),
     prisma.activityLog.findMany({
+      where: actor.role === "OFFICER" ? { userId: actor.id } : {},
       orderBy: { createdAt: "desc" },
       take: 5,
       select: {
@@ -197,35 +219,53 @@ export async function getDashboardOverview(
       },
     }),
     prisma.violation.findMany({
-      where: { violationDate: { gte: firstMonthStart } },
+      where: {
+        AND: [ownViolations, { violationDate: { gte: firstMonthStart } }],
+      },
       select: { status: true, violationDate: true },
     }),
-    prisma.payment.aggregate({
+    actor.role === "ADMIN"
+      ? prisma.payment.aggregate({
       where: {
         status: "COMPLETED",
-        violation: { status: { not: "CANCELLED" } },
+        violation: {
+          AND: [ownViolations, { status: { not: "CANCELLED" } }],
+        },
       },
       _sum: { amount: true },
       _count: { _all: true },
-    }),
-    prisma.violation.aggregate({
-      where: { status: { in: ["PENDING", "DISPUTED"] } },
+        })
+      : Promise.resolve({ _sum: { amount: null }, _count: { _all: 0 } }),
+    actor.role === "ADMIN"
+      ? prisma.violation.aggregate({
+      where: {
+        AND: [ownViolations, { status: { in: ["PENDING", "DISPUTED"] } }],
+      },
       _sum: { fineAmountSnapshot: true },
-    }),
-    prisma.payment.aggregate({
+        })
+      : Promise.resolve({ _sum: { fineAmountSnapshot: null } }),
+    actor.role === "ADMIN"
+      ? prisma.payment.aggregate({
       where: {
         status: "COMPLETED",
-        violation: { status: { in: ["PENDING", "DISPUTED"] } },
+        violation: {
+          AND: [ownViolations, { status: { in: ["PENDING", "DISPUTED"] } }],
+        },
       },
       _sum: { amount: true },
-    }),
-    prisma.violation.count({
+        })
+      : Promise.resolve({ _sum: { amount: null } }),
+    actor.role === "ADMIN"
+      ? prisma.violation.count({
       where: {
         status: "PENDING",
         payments: { some: { status: "COMPLETED" } },
       },
-    }),
-    prisma.payment.findMany({
+        })
+      : Promise.resolve(0),
+    actor.role === "ADMIN"
+      ? prisma.payment.findMany({
+      where: {},
       orderBy: { paymentDate: "desc" },
       take: 5,
       select: {
@@ -249,7 +289,8 @@ export async function getDashboardOverview(
           },
         },
       },
-    }),
+        })
+      : Promise.resolve([]),
   ]);
 
   const statusCounts: Record<ViolationStatus, number> = {
@@ -339,6 +380,7 @@ export async function getDashboardOverview(
       totalViolations,
       totalDrivers,
       totalVehicles,
+      todayViolations,
       pendingFinesCount: pendingAggregate._count._all,
       pendingAmount:
         pendingAggregate._sum.fineAmountSnapshot?.toFixed(2) ?? "0.00",

@@ -42,7 +42,7 @@ export type PaymentListItem = {
   reference: string;
   violationReference: string;
   driverName: string;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   vehicleRegistration: string;
   amount: string;
   method: PaymentMethod;
@@ -76,7 +76,7 @@ export type PaymentPreview = {
   categoryName: string;
   violationDate: Date;
   driverName: string;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   vehicleRegistration: string;
   fineAmount: string;
   paidAmount: string;
@@ -117,7 +117,7 @@ export type PaymentDetails = PaymentPreview & {
 function driverDisplayName(driver: {
   firstName: string | null;
   lastName: string | null;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   user: { firstName: string; lastName: string } | null;
 }): string {
   if (driver.user) {
@@ -314,7 +314,7 @@ type PreviewSource = {
   driver: {
     firstName: string | null;
     lastName: string | null;
-    driverLicenseNumber: string;
+    driverLicenseNumber: string | null;
     user: { firstName: string; lastName: string } | null;
   };
   payments: {

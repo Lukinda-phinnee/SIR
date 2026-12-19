@@ -85,7 +85,7 @@ export default async function InfractionsPage({
   } catch (error) {
     logServerError("Liste des infractions", error);
     return (
-      <PageContainer>
+      <PageContainer className="gap-5 lg:gap-6">
         <PageHeader
           title="Infractions"
           description="Registre des procès-verbaux et suivi de leur statut."
@@ -99,17 +99,19 @@ export default async function InfractionsPage({
   }
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <SuccessBanner success={rawParams.succes} />
 
       <PageHeader
+        className="items-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-5 text-white sm:px-5 sm:py-6 [&_h1]:text-3xl [&_h1]:text-white [&_p]:text-slate-200"
+        eyebrow="REGISTRE ROUTIER"
         title="Infractions"
         description="Recherchez, filtrez et suivez les procès-verbaux routiers enregistrés."
         actions={
           canCreate ? (
             <Button
               asChild
-              className="h-9 gap-2 rounded-lg bg-primary px-3.5 text-[13px] hover:bg-primary-hover"
+              className="h-11 gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-950 hover:bg-slate-100"
             >
               <Link href="/infractions/nouvelle">
                 <Plus className="size-4" aria-hidden="true" />
@@ -120,15 +122,15 @@ export default async function InfractionsPage({
         }
       />
 
-      <section className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <section className="rounded-2xl border border-blue-200 bg-white p-4 dark:border-blue-900 dark:bg-black sm:p-5">
         <form
           method="get"
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-9"
         >
           <div className="sm:col-span-2 xl:col-span-2">
             <label
               htmlFor="violation-search"
-              className="mb-1 block text-[11px] font-medium text-muted-foreground"
+              className="mb-2 block text-sm font-medium text-muted-foreground"
             >
               Rechercher
             </label>
@@ -144,7 +146,7 @@ export default async function InfractionsPage({
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor="categorie"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Catégorie
             </label>
@@ -152,7 +154,7 @@ export default async function InfractionsPage({
               id="categorie"
               name="categorie"
               defaultValue={query.categorie}
-              className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-11 w-full min-w-0 rounded-lg border-2 border-blue-300 bg-blue-50 px-3 text-sm text-slate-950 dark:border-blue-700 dark:bg-slate-950 dark:text-white focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <option value="all">Toutes</option>
               {options.categories.map((category) => (
@@ -166,7 +168,7 @@ export default async function InfractionsPage({
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor="statut"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Statut
             </label>
@@ -174,7 +176,7 @@ export default async function InfractionsPage({
               id="statut"
               name="statut"
               defaultValue={query.statut}
-              className="h-9 w-full rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-11 w-full rounded-lg border-2 border-blue-300 bg-blue-50 px-3 text-sm text-slate-950 dark:border-blue-700 dark:bg-slate-950 dark:text-white focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <option value="all">Tous</option>
               {VIOLATION_STATUSES.map((status) => (
@@ -188,7 +190,7 @@ export default async function InfractionsPage({
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor="agent"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Agent
             </label>
@@ -196,7 +198,7 @@ export default async function InfractionsPage({
               id="agent"
               name="agent"
               defaultValue={query.agent}
-              className="h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-11 w-full min-w-0 rounded-lg border-2 border-blue-300 bg-blue-50 px-3 text-sm text-slate-950 dark:border-blue-700 dark:bg-slate-950 dark:text-white focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <option value="all">Tous</option>
               {options.officers.map((officer) => (
@@ -210,7 +212,7 @@ export default async function InfractionsPage({
           <div className="flex flex-col gap-1">
             <label
               htmlFor="du"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Du
             </label>
@@ -219,14 +221,14 @@ export default async function InfractionsPage({
               name="du"
               type="date"
               defaultValue={query.du}
-              className="h-9 rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-11 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             />
           </div>
 
           <div className="flex flex-col gap-1">
             <label
               htmlFor="au"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               Au
             </label>
@@ -235,19 +237,19 @@ export default async function InfractionsPage({
               name="au"
               type="date"
               defaultValue={query.au}
-              className="h-9 rounded-lg border border-input bg-card px-2 text-[12px] text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="h-11 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             />
           </div>
 
-          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4 xl:col-span-1 xl:justify-end">
-            <Button type="submit" className="h-9 rounded-lg px-3.5 text-[13px]">
+          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1 xl:col-span-2 xl:justify-start">
+            <Button type="submit" className="h-10 rounded-lg px-3.5 text-sm">
               Filtrer
             </Button>
             {isFiltered ? (
               <Button
                 asChild
                 variant="ghost"
-                className="h-9 rounded-lg px-3 text-[13px] text-muted-foreground"
+                className="h-10 rounded-lg px-3 text-sm text-muted-foreground"
               >
                 <Link href="/infractions">Réinitialiser</Link>
               </Button>
@@ -285,13 +287,13 @@ export default async function InfractionsPage({
           }
         />
       ) : (
-        <section className="rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-          <div className="flex flex-col gap-1 border-b border-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[11px] text-muted-foreground">
+        <section className="overflow-hidden rounded-xl border border-border bg-white dark:bg-black">
+          <div className="flex flex-col gap-1 border-b border-border px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-foreground">
               {formatNumber(result.total)} infraction
               {result.total > 1 ? "s" : ""}
             </p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-sm text-foreground">
               Les montants affichés sont les tarifs figés lors de
               l&apos;enregistrement.
             </p>
@@ -300,88 +302,88 @@ export default async function InfractionsPage({
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="h-9 px-5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-5 text-xs font-semibold tracking-wide text-white uppercase">
                   Référence
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Conducteur
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Véhicule / catégorie
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Date / lieu
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Montant
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Statut
                 </TableHead>
-                <TableHead className="h-9 px-3 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-3 text-xs font-semibold tracking-wide text-white uppercase">
                   Agent
                 </TableHead>
-                <TableHead className="h-9 px-5 text-right text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                <TableHead className="h-11 bg-slate-900 px-5 text-right text-xs font-semibold tracking-wide text-white uppercase">
                   Actions
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {result.items.map((violation) => (
-                <TableRow key={violation.id} className="border-border">
-                  <TableCell className="px-5 py-3">
+                <TableRow key={violation.id} className="border-border/70 odd:bg-white even:bg-blue-50/80 hover:bg-blue-100 dark:odd:bg-black dark:even:bg-slate-950">
+                  <TableCell className="px-5 py-2.5">
                     <Link
                       href={`/infractions/${violation.id}`}
-                      className="font-mono text-[11px] font-medium hover:text-primary hover:underline"
+                      className="font-mono text-sm font-medium hover:text-primary hover:underline"
                     >
                       {violation.referenceNumber}
                     </Link>
                   </TableCell>
-                  <TableCell className="px-3 py-3">
-                    <span className="block text-xs font-medium">
+                  <TableCell className="px-3 py-2.5">
+                    <span className="block text-sm font-medium">
                       {violation.driverName}
                     </span>
-                    <span className="block font-mono text-[10px] text-muted-foreground">
-                      {violation.driverLicenseNumber}
+                    <span className="block font-mono text-sm text-muted-foreground">
+                      {violation.driverLicenseNumber ?? "Permis non renseigné"}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3">
-                    <span className="block font-mono text-[11px]">
+                  <TableCell className="px-3 py-2.5">
+                    <span className="block font-mono text-sm">
                       {violation.vehicleRegistration}
                     </span>
-                    <span className="block text-[10px] text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       {violation.categoryName}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3">
-                    <span className="block text-[11px] text-foreground">
+                  <TableCell className="px-3 py-2.5">
+                    <span className="block text-sm text-foreground">
                       {formatDateTime(violation.violationDate)}
                     </span>
-                    <span className="line-clamp-1 block max-w-48 text-[10px] text-muted-foreground">
+                    <span className="line-clamp-1 block max-w-48 text-sm text-muted-foreground">
                       {violation.location}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-xs font-medium tabular-nums">
+                  <TableCell className="px-3 py-2.5 text-sm font-medium tabular-nums">
                     {formatCurrency(violation.fineAmount)}
                   </TableCell>
-                  <TableCell className="px-3 py-3">
+                  <TableCell className="px-3 py-2.5">
                     <StatusBadge kind="violation" status={violation.status} />
                     {violation.paymentStatus ? (
-                      <span className="mt-1 block text-[9px] text-muted-foreground">
+                      <span className="mt-1 block text-sm text-muted-foreground">
                         Paiement :{" "}
                         {PAYMENT_STATUS_LABELS[violation.paymentStatus]}
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="px-3 py-3 text-[11px] text-muted-foreground">
+                  <TableCell className="px-3 py-2.5 text-sm text-foreground">
                     {violation.officerName}
                   </TableCell>
-                  <TableCell className="px-5 py-3">
+                  <TableCell className="px-5 py-2.5">
                     <div className="flex justify-end">
                       <Button
                         asChild
                         variant="ghost"
-                        className="h-8 rounded-md px-2 text-xs"
+                        className="h-10 rounded-lg px-3 text-sm"
                       >
                         <Link href={`/infractions/${violation.id}`}>
                           Détails
@@ -394,7 +396,7 @@ export default async function InfractionsPage({
             </TableBody>
           </Table>
 
-          <div className="border-t border-border px-5 py-3">
+          <div className="border-t border-border px-5 py-2.5">
             <Pagination
               currentPage={result.page}
               totalPages={result.totalPages}

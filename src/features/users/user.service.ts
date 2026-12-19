@@ -15,7 +15,7 @@ import {
   getPaginationMeta,
 } from "@/lib/pagination";
 import { assertPermission, PERMISSIONS } from "@/lib/permissions";
-import type { Actor, Role } from "@/types/domain";
+import type { Actor, StoredUserRole } from "@/types/domain";
 import type {
   UserCreateInput,
   UserListQuery,
@@ -27,7 +27,7 @@ export type UserListItem = {
   id: string;
   name: string;
   email: string;
-  role: Role;
+  role: StoredUserRole;
   isActive: boolean;
   createdAt: Date;
 };
@@ -45,12 +45,12 @@ export type UserDetails = {
   firstName: string;
   lastName: string;
   email: string;
-  role: Role;
+  role: StoredUserRole;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
   emailVerified: boolean;
-  driver: { id: string; driverLicenseNumber: string } | null;
+  driver: { id: string; driverLicenseNumber: string | null } | null;
   counts: {
     violationsRegistered: number;
     paymentsRecorded: number;
@@ -118,7 +118,7 @@ export async function listUsers(
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role as Role,
+      role: user.role as StoredUserRole,
       isActive: user.isActive,
       createdAt: user.createdAt,
     })),
@@ -181,7 +181,7 @@ export async function getUserDetails(
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
-    role: user.role as Role,
+    role: user.role as StoredUserRole,
     isActive: user.isActive,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
@@ -286,6 +286,12 @@ export async function updateManagedUser(
     });
 
     if (!current) throw new NotFoundError("Utilisateur introuvable.");
+
+    if (current.role === "DRIVER") {
+      throw new BusinessRuleError(
+        "Ce compte conducteur historique est conservé sans accès applicatif. Créez un compte interne distinct si nécessaire.",
+      );
+    }
 
     const name = fullName(input.firstName, input.lastName);
     const nameChanged =

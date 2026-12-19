@@ -39,10 +39,11 @@ describe.skipIf(!hasTestDatabase)(
     let admin: Actor;
     let officer: Actor;
     let officerTwo: Actor;
-    let driverAccount: Actor;
+    let financeAccount: Actor;
     let category: { id: string };
     let inactiveCategory: { id: string };
     let driver: { id: string };
+    let otherDriver: { id: string };
     let vehicle: { id: string; registrationNumber: string };
     let vehicleTwo: { id: string };
 
@@ -55,6 +56,7 @@ describe.skipIf(!hasTestDatabase)(
         idempotencyKey: randomUUID(),
         date: localNow.date,
         time: localNow.time,
+        driverId: driver.id,
         location: "Avenue Lumumba, Lubumbashi",
         description: "Constat de test intégration.",
         confirmed: "true",
@@ -65,13 +67,14 @@ describe.skipIf(!hasTestDatabase)(
         idempotencyKey: string;
         date: string;
         time: string;
+        driverId: string;
         location: string;
         description: string;
         confirmed: "true";
       };
     }
 
-    async function createActor(role: "ADMIN" | "OFFICER" | "DRIVER", label: string) {
+    async function createActor(role: "ADMIN" | "OFFICER" | "FINANCE", label: string) {
       const id = `viol-${role.toLowerCase()}-${suffix}-${label}`;
       await prisma.user.create({
         data: {
@@ -92,7 +95,6 @@ describe.skipIf(!hasTestDatabase)(
         email: `${id.toLowerCase()}@sigsir.test`,
         role,
         isActive: true,
-        driverId: null,
       } as Actor;
     }
 
@@ -101,7 +103,7 @@ describe.skipIf(!hasTestDatabase)(
       admin = await createActor("ADMIN", "Admin");
       officer = await createActor("OFFICER", "Agent");
       officerTwo = await createActor("OFFICER", "AgentDeux");
-      driverAccount = await createActor("DRIVER", "Conducteur");
+      financeAccount = await createActor("FINANCE", "Finance");
 
       driver = await prisma.driver.create({
         data: {
@@ -110,6 +112,16 @@ describe.skipIf(!hasTestDatabase)(
           lastName: `Infraction${suffix}`,
           driverLicenseNumber: `VIO-${suffix}`,
           phone: "+243 81 000 11 22",
+        },
+        select: { id: true },
+      });
+      otherDriver = await prisma.driver.create({
+        data: {
+          id: `viol-driver-two-${suffix}`,
+          firstName: "Benoit",
+          lastName: `Autre${suffix}`,
+          driverLicenseNumber: `VIO2-${suffix}`,
+          phone: "+243 81 000 22 33",
         },
         select: { id: true },
       });
@@ -122,7 +134,8 @@ describe.skipIf(!hasTestDatabase)(
           model: "Corolla",
           color: "Gris",
           vehicleType: "CAR",
-          driverId: driver.id,
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         },
         select: { id: true, registrationNumber: true },
       });
@@ -135,7 +148,8 @@ describe.skipIf(!hasTestDatabase)(
           model: "Civic",
           color: "Blanc",
           vehicleType: "CAR",
-          driverId: driver.id,
+          ownerName: "Test Owner",
+          ownerPhone: "+243 81 000 00 00",
         },
         select: { id: true },
       });
@@ -180,6 +194,7 @@ describe.skipIf(!hasTestDatabase)(
         where: { id: { in: [vehicle.id, vehicleTwo.id] } },
       });
       await prisma.driver.deleteMany({ where: { id: driver.id } });
+      await prisma.driver.deleteMany({ where: { id: otherDriver.id } });
       await prisma.violationCategory.deleteMany({
         where: { id: { in: [category.id, inactiveCategory.id] } },
       });
@@ -236,11 +251,11 @@ describe.skipIf(!hasTestDatabase)(
       ).toBe(1);
     });
 
-    it("ignore le montant et le conducteur fournis par le client", async () => {
+    it("prend le conducteur sélectionné indépendamment du véhicule et garde le tarif serveur", async () => {
       const input = {
         ...makeInput(),
         fineAmount: "1.00",
-        driverId: "autre-conducteur",
+        driverId: otherDriver.id,
       } as ReturnType<typeof makeInput>;
 
       const result = await registerViolation(officer, input);
@@ -249,7 +264,7 @@ describe.skipIf(!hasTestDatabase)(
       });
 
       expect(violation.fineAmountSnapshot.toFixed(2)).toBe("135.00");
-      expect(violation.driverId).toBe(driver.id);
+      expect(violation.driverId).toBe(otherDriver.id);
     });
 
     it("refuse un véhicule inexistant et une catégorie inactive", async () => {
@@ -268,9 +283,9 @@ describe.skipIf(!hasTestDatabase)(
       ).rejects.toBeInstanceOf(BusinessRuleError);
     });
 
-    it("interdit l'enregistrement à un compte DRIVER", async () => {
+    it("interdit à Finance d'enregistrer une infraction", async () => {
       await expect(
-        registerViolation(driverAccount, makeInput()),
+        registerViolation(financeAccount, makeInput()),
       ).rejects.toBeInstanceOf(AuthorizationError);
     });
 

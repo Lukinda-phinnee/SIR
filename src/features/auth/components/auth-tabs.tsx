@@ -1,21 +1,16 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-type AuthTabsProps = {
-  active: "login" | "register";
-};
+type AuthTabsProps = { active: "login" };
 
-const tabs = [
-  { key: "login", label: "Connexion", href: "/login" },
-  { key: "register", label: "Inscription", href: "/register" },
-] as const;
+const tabs = [{ key: "login", label: "Connexion", href: "/login" }] as const;
 
 export function AuthTabs({ active }: AuthTabsProps) {
   return (
     <div
       role="tablist"
       aria-label="Mode d'authentification"
-      className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background p-1"
+      className="grid grid-cols-1 gap-1 rounded-lg border border-border bg-background p-1"
     >
       {tabs.map((tab) => {
         const selected = tab.key === active;

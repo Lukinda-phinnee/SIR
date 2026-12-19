@@ -220,7 +220,7 @@ const paymentRowSelect = {
 function describeDriver(driver: {
   firstName: string | null;
   lastName: string | null;
-  driverLicenseNumber: string;
+  driverLicenseNumber: string | null;
   user: { firstName: string; lastName: string } | null;
 }): string {
   if (driver.user) {
@@ -232,7 +232,7 @@ function describeDriver(driver: {
     .join(" ")
     .trim();
 
-  return name || `Conducteur ${driver.driverLicenseNumber}`;
+  return name || `Conducteur ${driver.driverLicenseNumber ?? "non référencé"}`;
 }
 
 /**
@@ -257,7 +257,7 @@ function toReportRow(
     statusLabel: VIOLATION_STATUS_LABELS[violation.status],
     status: violation.status,
     driverName: describeDriver(violation.driver),
-    driverLicenseNumber: violation.driver.driverLicenseNumber,
+    driverLicenseNumber: violation.driver.driverLicenseNumber ?? "Non renseigné",
     vehicleRegistration: violation.vehicle.registrationNumber,
     location: violation.location,
     fineAmount: isCancelled

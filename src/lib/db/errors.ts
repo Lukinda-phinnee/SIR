@@ -28,5 +28,5 @@ export function getSafeDatabaseError(error: unknown): string {
 }
 
 export function logServerError(context: string, error: unknown): void {
-  console.error(`[SIGSIR] ${context}`, error);
+  console.error(`[VIAROUTE] ${context}`, error);
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { SigsirLogo } from "@/components/brand/sigsir-logo";
+import { ViarouteLogo } from "@/components/brand/viaroute-logo";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { requirePagePermission } from "@/lib/auth/guard";
@@ -89,12 +89,11 @@ export default async function PaymentReceiptPage({
       <article className="overflow-hidden rounded-xl border border-border bg-white text-foreground shadow-[0_1px_3px_rgba(16,24,40,0.06)] print:rounded-none print:border-0 print:shadow-none">
         <header className="flex flex-col gap-4 border-b border-border px-8 py-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">
-            <SigsirLogo size={40} />
+            <ViarouteLogo size={40} />
             <div>
-              <p className="text-base font-semibold tracking-tight">SIGSIR</p>
+              <p className="text-base font-semibold tracking-tight">VIAROUTE</p>
               <p className="text-[10px] text-muted-foreground">
-                Système Intelligent de Gestion et de Suivi des Infractions
-                Routières
+                Gestion intelligente des infractions routières
               </p>
               <p className="mt-0.5 text-[10px] text-muted-foreground">
                 République Démocratique du Congo · Prototype éducatif
@@ -143,7 +142,7 @@ export default async function PaymentReceiptPage({
               <Row label="Conducteur" value={payment.driverName} />
               <Row
                 label="Permis"
-                value={payment.driverLicenseNumber}
+                value={payment.driverLicenseNumber ?? "Non renseigné"}
                 mono
               />
               <Row
@@ -239,7 +238,7 @@ export default async function PaymentReceiptPage({
           <div className="flex items-start gap-2 text-[10px] leading-4 text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             <p className="max-w-md">
-              Ce document est généré par SIGSIR dans le cadre d&apos;un projet
+              Ce document est généré par VIAROUTE dans le cadre d&apos;un projet
               pédagogique. Il atteste uniquement d&apos;un encaissement simulé
               dans la base de démonstration et ne constitue ni un reçu officiel
               ni une preuve de paiement gouvernemental.

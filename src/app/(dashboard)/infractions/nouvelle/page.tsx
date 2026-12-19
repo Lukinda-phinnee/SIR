@@ -15,9 +15,14 @@ import { ViolationRegistrationForm } from "@/features/violations/components/viol
 export const metadata: Metadata = { title: "Enregistrer une infraction" };
 export const dynamic = "force-dynamic";
 
-export default async function NewViolationPage() {
+export default async function NewViolationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vehicleId?: string; driverId?: string }>;
+}) {
+  const query = await searchParams;
   const actor = await requirePagePermission(PERMISSIONS.INFRACTIONS_CREATE);
-  const options = await getViolationFormOptions(actor);
+  const options = await getViolationFormOptions(actor, query.driverId, query.vehicleId);
   const now = getCurrentLocalDateTime();
   const idempotencyKey = randomUUID();
   const canManageVehicles = hasPermission(
@@ -26,11 +31,11 @@ export default async function NewViolationPage() {
   );
 
   return (
-    <PageContainer>
+    <PageContainer className="gap-5 lg:gap-6">
       <Button
         asChild
         variant="ghost"
-        className="h-8 w-max gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground"
+        className="h-8 w-max gap-1.5 rounded-md px-2 text-sm text-muted-foreground"
       >
         <Link href="/infractions">
           <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -39,11 +44,12 @@ export default async function NewViolationPage() {
       </Button>
 
       <PageHeader
+        className="rounded-2xl border border-blue-700 bg-blue-700 px-4 py-5 text-white shadow-sm sm:px-5 sm:py-6 [&_h1]:text-white"
+        eyebrow="NOUVEAU CONSTAT"
         title="Enregistrer une infraction"
-        description="Sélectionnez le véhicule contrôlé, vérifiez le conducteur et la catégorie, puis confirmez le constat."
       />
 
-      {options.vehicles.length === 0 ? (
+      {options.vehicleCount === 0 ? (
         <EmptyState
           icon={CarFront}
           title="Aucun véhicule enregistré"
@@ -68,6 +74,8 @@ export default async function NewViolationPage() {
           initialDate={now.date}
           initialTime={now.time}
           options={options}
+          initialDriverId={options.drivers[0]?.id}
+          initialVehicleId={options.vehicles[0]?.id}
         />
       )}
     </PageContainer>

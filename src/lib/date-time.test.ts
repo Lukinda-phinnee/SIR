@@ -6,7 +6,7 @@ import {
   isValidIsoDate,
 } from "@/lib/date-time";
 
-describe("date et heure locales SIGSIR", () => {
+describe("date et heure locales VIAROUTE", () => {
   it("convertit une date/heure de Lubumbashi en instant UTC", () => {
     const date = combineLocalDateAndTime("2026-12-13", "09:30");
     expect(date?.toISOString()).toBe("2026-12-13T07:30:00.000Z");

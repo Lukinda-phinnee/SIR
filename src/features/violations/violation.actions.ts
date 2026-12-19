@@ -31,12 +31,24 @@ function readViolationFields(formData: FormData) {
   };
 }
 
+async function readEvidencePhotos(formData: FormData): Promise<string[]> {
+  const photos: string[] = [];
+  for (const fieldName of ["evidencePhoto1", "evidencePhoto2"]) {
+    const file = formData.get(fieldName);
+    if (!(file instanceof File) || file.size === 0) continue;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 1_000_000) {
+      throw new Error("Chaque preuve doit être une image de 1 Mo maximum.");
+    }
+    photos.push(`data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`);
+  }
+  return photos;
+}
+
 function revalidateViolationViews(violationId?: string) {
   revalidatePath("/infractions");
   revalidatePath("/dashboard");
   revalidatePath("/conducteurs");
   revalidatePath("/vehicules");
-  revalidatePath("/espace-conducteur");
   if (violationId) revalidatePath(`/infractions/${violationId}`);
 }
 
@@ -50,11 +62,17 @@ export async function createViolationAction(
   try {
     const actor = await requireActionPermission(PERMISSIONS.INFRACTIONS_CREATE);
     const parsed = violationCreateSchema.safeParse({
+      driverId: formData.get("driverId"),
+      driverFirstName: formData.get("driverFirstName") ?? undefined,
+      driverLastName: formData.get("driverLastName") ?? undefined,
+      driverPhone: formData.get("driverPhone") ?? undefined,
+      driverLicenseNumber: formData.get("driverLicenseNumber") ?? undefined,
       vehicleId: formData.get("vehicleId"),
       categoryId: formData.get("categoryId"),
       idempotencyKey: formData.get("idempotencyKey"),
       confirmed: formData.get("confirmed"),
       ...readViolationFields(formData),
+      evidencePhotoData: await readEvidencePhotos(formData),
     });
 
     if (!parsed.success) {

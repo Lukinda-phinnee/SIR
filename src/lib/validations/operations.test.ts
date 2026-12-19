@@ -103,7 +103,8 @@ describe("validation des véhicules", () => {
     model: "Corolla",
     color: "Gris",
     vehicleType: "CAR",
-    driverId: "driver-1",
+    ownerName: "Vehicle Owner",
+    ownerPhone: "+243 81 000 00 00",
   };
 
   it("normalise l'immatriculation en majuscules", () => {
@@ -122,8 +123,8 @@ describe("validation des véhicules", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("refuse un conducteur vide", () => {
-    const parsed = vehicleInputSchema.safeParse({ ...valid, driverId: "" });
+  it("refuse un nom de propriétaire vide", () => {
+    const parsed = vehicleInputSchema.safeParse({ ...valid, ownerName: "" });
     expect(parsed.success).toBe(false);
   });
 

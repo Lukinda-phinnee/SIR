@@ -65,7 +65,7 @@ export default async function EditDriverPage({
           {driver.account ? (
             <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
               Les nom et prénom seront également synchronisés sur le compte
-              portail {driver.account.email}.
+              historique conservé (connexion désactivée) {driver.account.email}.
             </p>
           ) : null}
         </aside>

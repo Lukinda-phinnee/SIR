@@ -499,7 +499,7 @@ export function PaymentRegistrationForm({
             <div>
               <p className="text-xs font-semibold">Paiement simulé</p>
               <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
-                SIGSIR est un prototype éducatif. Aucun prestataire de paiement
+                VIAROUTE est un prototype éducatif. Aucun prestataire de paiement
                 réel n&apos;est connecté et aucune somme n&apos;est débitée.
               </p>
             </div>

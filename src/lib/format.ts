@@ -1,4 +1,4 @@
-const LOCALE = "fr-FR";
+import { CURRENCY, LOCALE } from "./localization";
 export const DISPLAY_TIME_ZONE = "Africa/Lubumbashi";
 
 type DateInput = Date | string | null | undefined;
@@ -67,7 +67,8 @@ export function formatCurrency(value: NumericInput): string {
 
   return new Intl.NumberFormat(LOCALE, {
     style: "currency",
-    currency: "EUR",
+    currency: CURRENCY,
+    currencyDisplay: "code",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);

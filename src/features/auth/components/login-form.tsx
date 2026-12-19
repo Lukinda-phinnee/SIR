@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { loginAction } from "@/features/auth/actions/login";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,7 @@ export function LoginForm() {
           name="email"
           type="email"
           autoComplete="username"
-          placeholder="prenom.nom@sigsir.local"
+          placeholder="prenom.nom@viaroute.local"
           required
           aria-invalid={Boolean(emailErrors?.length)}
           aria-describedby={emailErrors?.length ? "email-error" : undefined}
@@ -93,15 +92,6 @@ export function LoginForm() {
       </Button>
 
       <div className="border-t border-border pt-4 text-center">
-        <p className="text-xs text-muted-foreground">
-          Pas encore de compte conducteur ?{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary hover:underline"
-          >
-            Créer un compte
-          </Link>
-        </p>
         <p className="mt-2 text-[11px] text-muted-foreground">
           Les comptes agents et administrateurs sont créés par
           l&apos;administration.

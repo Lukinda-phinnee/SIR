@@ -11,7 +11,7 @@ import {
   type Permission,
 } from "@/lib/permissions";
 import type { Actor, Role } from "@/types/domain";
-import { ROLES } from "@/types/domain";
+import { isInternalRole } from "@/types/domain";
 
 /**
  * Source de vérité de l'identité pour chaque requête.
@@ -33,15 +33,13 @@ export const getCurrentActor = cache(async (): Promise<Actor | null> => {
       email: true,
       role: true,
       isActive: true,
-      driver: { select: { id: true } },
     },
   });
 
   if (!user?.isActive) return null;
 
-  const role = ROLES.includes(user.role as Role)
-    ? (user.role as Role)
-    : "DRIVER";
+  if (!isInternalRole(user.role)) return null;
+  const role = user.role as Role;
 
   return {
     id: user.id,
@@ -50,7 +48,6 @@ export const getCurrentActor = cache(async (): Promise<Actor | null> => {
     email: user.email,
     role,
     isActive: user.isActive,
-    driverId: user.driver?.id ?? null,
   };
 });
 

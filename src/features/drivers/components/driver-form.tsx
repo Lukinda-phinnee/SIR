@@ -17,12 +17,15 @@ import {
 
 type DriverFormProps = {
   mode: "create" | "edit";
+  continueViolation?: boolean;
   driver?: Pick<
     DriverDetails,
     | "id"
     | "firstName"
     | "lastName"
     | "driverLicenseNumber"
+    | "nationalIdNumber"
+    | "photoData"
     | "phone"
     | "address"
     | "dateOfBirth"
@@ -30,7 +33,11 @@ type DriverFormProps = {
   >;
 };
 
-export function DriverForm({ mode, driver }: DriverFormProps) {
+export function DriverForm({
+  mode,
+  driver,
+  continueViolation = false,
+}: DriverFormProps) {
   const action = mode === "create" ? createDriverAction : updateDriverAction;
   const [state, formAction, pending] = useActionState(action, undefined);
   const errors = state?.fieldErrors;
@@ -42,6 +49,7 @@ export function DriverForm({ mode, driver }: DriverFormProps) {
 
   return (
     <form
+      id="driver-form"
       action={formAction}
       noValidate
       className="flex flex-col gap-5"
@@ -51,14 +59,19 @@ export function DriverForm({ mode, driver }: DriverFormProps) {
     >
       <FormAlert message={state?.error} />
 
+      {mode === "create" && continueViolation ? (
+        <input type="hidden" name="continueViolation" value="true" />
+      ) : null}
+
       {mode === "edit" && driver ? (
         <input type="hidden" name="driverId" value={driver.id} />
       ) : null}
 
       {driver?.account ? (
         <div className="rounded-lg border border-primary-container bg-primary-container/50 px-3 py-2.5 text-[11px] leading-5 text-on-primary-container">
-          Compte portail lié : <strong>{driver.account.email}</strong>. Modifier
-          le nom ou le prénom mettra aussi à jour ce compte.
+          Compte historique lié (connexion désactivée) :{" "}
+          <strong>{driver.account.email}</strong>. La mise à jour du dossier
+          synchronise le nom de ce compte conservé.
         </div>
       ) : null}
 
@@ -102,11 +115,10 @@ export function DriverForm({ mode, driver }: DriverFormProps) {
           <Input
             id="driverLicenseNumber"
             name="driverLicenseNumber"
-            defaultValue={driver?.driverLicenseNumber}
-            placeholder="RDC-2026-00123"
+            defaultValue={driver?.driverLicenseNumber ?? ""}
+            placeholder="AA000000KN"
             autoComplete="off"
-            required
-            maxLength={30}
+            maxLength={40}
             className="h-10 rounded-lg bg-card px-3 font-mono text-[13px] uppercase"
             disabled={pending}
             {...fieldProps("driverLicenseNumber")}
@@ -140,7 +152,7 @@ export function DriverForm({ mode, driver }: DriverFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="dateOfBirth">
             Date de naissance{" "}
-            <span className="font-normal text-muted-foreground">(facultatif)</span>
+
           </Label>
           <Input
             id="dateOfBirth"
@@ -159,7 +171,7 @@ export function DriverForm({ mode, driver }: DriverFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="address">
             Adresse{" "}
-            <span className="font-normal text-muted-foreground">(facultatif)</span>
+
           </Label>
           <Input
             id="address"

@@ -9,6 +9,6 @@ export function mutationErrorState(
     return { error: error.safeMessage };
   }
 
-  console.error("[SIGSIR] Échec d'une opération métier", error);
+  console.error("[VIAROUTE] Échec d'une opération métier", error);
   return { error: fallback };
 }

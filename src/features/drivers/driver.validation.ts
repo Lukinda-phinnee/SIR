@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email("L'adresse e-mail est invalide."));
-
 const dateOfBirthSchema = z
   .string()
   .trim()
@@ -41,10 +35,13 @@ export const driverInputSchema = z.object({
     .min(4, "Le numéro de permis doit contenir au moins 4 caractères.")
     .max(30, "Le numéro de permis est trop long.")
     .regex(
-      /^[A-Za-z0-9-]+$/,
-      "Le numéro de permis ne peut contenir que des lettres, chiffres et tirets.",
+      /^[A-Za-z0-9* -]+$/,
+      "Saisissez le numéro tel qu’il apparaît sur le permis.",
     )
-    .transform((value) => value.toUpperCase()),
+    .transform((value) => value.toUpperCase().replace(/\s+/g, " ")),
+  nationalIdNumber: z.string().trim().max(80).optional(),
+  photoData: z.string().max(2_900_000).optional(),
+  idCardPhotoData: z.string().max(2_900_000).optional(),
   phone: z
     .string()
     .trim()
@@ -70,11 +67,6 @@ export const driverListQuerySchema = z.object({
 });
 
 export const driverIdSchema = z.string().min(1, "Identifiant conducteur manquant.");
-
-export const linkDriverAccountSchema = z.object({
-  driverId: z.string().min(1),
-  email: emailSchema,
-});
 
 export type DriverInput = z.infer<typeof driverInputSchema>;
 export type DriverListQuery = z.infer<typeof driverListQuerySchema>;

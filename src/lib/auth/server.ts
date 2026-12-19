@@ -3,6 +3,8 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/db/prisma";
 import { getServerEnv } from "@/lib/env";
+import { AUTH_COOKIE_PREFIX } from "@/lib/auth/constants";
+import { isInternalRole } from "@/types/domain";
 
 const env = getServerEnv();
 const isProduction = process.env.NODE_ENV === "production";
@@ -15,7 +17,7 @@ const isProduction = process.env.NODE_ENV === "production";
  *   l'utilisateur lors de l'inscription (input: false pour role/isActive).
  */
 export const auth = betterAuth({
-  appName: "SIGSIR",
+  appName: "VIAROUTE",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.BETTER_AUTH_URL],
@@ -24,6 +26,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
     minPasswordLength: 10,
     maxPasswordLength: 128,
     autoSignIn: true,
@@ -55,7 +58,6 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "DRIVER",
         input: false,
       },
       isActive: {
@@ -72,16 +74,19 @@ export const auth = betterAuth({
         before: async (session) => {
           const user = await prisma.user.findUnique({
             where: { id: session.userId },
-            select: { isActive: true },
+            select: { isActive: true, role: true },
           });
 
-          return user?.isActive === true;
+          return (
+            user?.isActive === true &&
+            isInternalRole(user.role)
+          );
         },
       },
     },
   },
   advanced: {
-    cookiePrefix: "sigsir",
+    cookiePrefix: AUTH_COOKIE_PREFIX,
     useSecureCookies: isProduction,
     defaultCookieAttributes: {
       httpOnly: true,

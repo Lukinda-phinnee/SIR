@@ -32,11 +32,11 @@ export function AppShell({ user, children }: AppShellProps) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex w-full min-h-screen bg-background">
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 border-r border-border transition-[width] duration-200 ease-out lg:flex print:hidden",
-          collapsed ? "w-[72px]" : "w-60",
+          "sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-slate-800 bg-slate-950 transition-[width] duration-200 ease-out lg:flex print:hidden",
+          collapsed ? "w-[72px]" : "w-[240px]",
         )}
         aria-label="Navigation latérale"
       >
@@ -51,7 +51,7 @@ export function AppShell({ user, children }: AppShellProps) {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-[280px] gap-0 p-0 sm:max-w-[280px]"
+          className="w-[280px] gap-0 border-slate-800 bg-slate-950 p-0 text-white sm:max-w-[280px]"
         >
           <SheetTitle className="sr-only">Navigation principale</SheetTitle>
           <SheetClose asChild>
@@ -59,7 +59,7 @@ export function AppShell({ user, children }: AppShellProps) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="absolute top-4 right-2 z-10 text-muted-foreground"
+              className="absolute top-4 right-2 z-10 text-slate-300 hover:text-white"
               aria-label="Fermer le menu"
             >
               <X className="size-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function AppShell({ user, children }: AppShellProps) {
             onOpenMobile={() => setMobileOpen(true)}
           />
         </div>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
+        <main className="flex-1 px-4 py-4 sm:px-4 lg:px-4 lg:py-5 print:p-0">
           <div className="w-full">{children}</div>
         </main>
       </div>

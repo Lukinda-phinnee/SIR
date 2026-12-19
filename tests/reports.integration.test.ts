@@ -36,7 +36,6 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
 
   let admin: Actor;
   let officer: Actor;
-  let driverActor: Actor;
   let categoryA: { id: string; name: string };
   let categoryB: { id: string; name: string };
   let driver: { id: string };
@@ -49,7 +48,7 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
   let refundedViolation: { id: string; referenceNumber: string };
 
   async function createActor(
-    role: "ADMIN" | "OFFICER" | "DRIVER",
+    role: "ADMIN" | "OFFICER",
     label: string,
   ): Promise<Actor> {
     const id = `rep-${role.toLowerCase()}-${suffix}-${label}`;
@@ -73,7 +72,6 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
       email: `${id.toLowerCase()}@sigsir.test`,
       role,
       isActive: true,
-      driverId: role === "DRIVER" ? `rep-driver-${suffix}` : null,
     };
   }
 
@@ -137,12 +135,9 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
 
     admin = await createActor("ADMIN", "Admin");
     officer = await createActor("OFFICER", "Agent");
-    driverActor = await createActor("DRIVER", "Conducteur");
-
     driver = await prisma.driver.create({
       data: {
         id: `rep-driver-${suffix}`,
-        userId: driverActor.id,
         firstName: "Amina",
         lastName: `Rapport${suffix}`,
         driverLicenseNumber: `REP-${suffix}`,
@@ -159,7 +154,8 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
         model: "Corolla",
         color: "Gris",
         vehicleType: "CAR",
-        driverId: driver.id,
+        ownerName: "Test Owner",
+        ownerPhone: "+243 81 000 00 00",
       },
       select: { id: true, registrationNumber: true },
     });
@@ -546,7 +542,7 @@ describe.skipIf(!hasTestDatabase)("rapports et statistiques", () => {
     ).rejects.toBeInstanceOf(AuthorizationError);
 
     await expect(
-      getReportExport(driverActor, {
+      getReportExport(officer, {
         du: "",
         au: "",
         categorie: "all",

@@ -18,12 +18,12 @@ const sourceCodePro = Source_Code_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "SIGSIR — Gestion des infractions routières",
-    template: "%s · SIGSIR",
+    default: "VIAROUTE — Gestion des infractions routières",
+    template: "%s · VIAROUTE",
   },
   description:
-    "Système Intelligent de Gestion et de Suivi des Infractions Routières — prototype éducatif.",
-  applicationName: "SIGSIR",
+    "VIAROUTE — Gestion intelligente des infractions routières, prototype éducatif.",
+  applicationName: "VIAROUTE",
   robots: { index: false, follow: false },
 };
 
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${sourceCodePro.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="w-full min-h-full bg-background text-foreground">
         <TooltipProvider delayDuration={200}>
           {children}
           <Toaster
